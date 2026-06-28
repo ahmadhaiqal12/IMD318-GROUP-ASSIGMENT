@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Café Lumina | Gastronomic Elegance</title>
+    <link rel="stylesheet" href="global.css">
+    <style>
+        /* Loading */
+        .loading-screen {
+            position: fixed; inset: 0; z-index: 9999;
+            background: var(--espresso);
+            display: flex; align-items: center; justify-content: center;
+            flex-direction: column; gap: 24px;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+        .loading-screen.done { opacity: 0; visibility: hidden; }
+        .loading-text { font-family: 'Cormorant Garamond', serif; font-size: 2.5rem; letter-spacing: 0.6em; color: var(--cream); font-style: italic; }
+        .loading-bar-track { width: 200px; height: 1px; background: rgba(255,255,255,0.15); position: relative; overflow: hidden; }
+        .loading-bar { position: absolute; top: 0; left: 0; height: 100%; width: 0; background: var(--gold); animation: loadBar 2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes loadBar { to { width: 100%; } }
+
+        /* Entrance Gate */
+        .entrance-gate { position: fixed; inset: 0; z-index: 500; background: var(--cream); display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 40px; opacity: 0; visibility: hidden; transition: opacity 0.5s ease; }
+        .entrance-gate.visible { opacity: 1; visibility: visible; }
+        .entrance-gate.leaving { animation: gateLeave 1s cubic-bezier(0.76, 0, 0.24, 1) forwards; }
+        @keyframes gateLeave { to { clip-path: polygon(0 0, 100% 0, 100% 0, 0 0); } }
+
+        /* Hero */
+        .hero { height: 100vh; position: relative; overflow: hidden; }
+        .hero-overlay { position: absolute; inset: 0; z-index: 2; background: linear-gradient(to bottom, rgba(10,7,5,0.25) 0%, rgba(10,7,5,0.5) 100%); }
+        .hero-content { position: relative; z-index: 3; }
+        .hero-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(4rem, 12vw, 10rem); font-style: italic; font-weight: 300; line-height: 0.9; color: white; }
+
+        /* Marquee */
+        .marquee-section { background: var(--espresso); padding: 18px 0; overflow: hidden; }
+        .marquee-item { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.1rem; color: var(--gold); padding: 0 40px; display: inline-flex; align-items: center; gap: 40px; }
+        .marquee-dot { width: 4px; height: 4px; background: var(--gold); border-radius: 50%; }
+
+        /* Feature Cards */
+        .feature-card { border: 1px solid rgba(30,23,18,0.08); padding: 48px 40px; position: relative; overflow: hidden; transition: border-color 0.4s ease; }
+        .feature-card::before { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 2px; background: var(--gold); transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+        .feature-card:hover { border-color: rgba(201,168,76,0.3); }
+        .feature-card:hover::before { width: 100%; }
+        .feature-num { font-family: 'Cormorant Garamond', serif; font-size: 5rem; color: rgba(30,23,18,0.06); font-weight: 600; line-height: 1; margin-bottom: 16px; }
+
+        /* Showcase */
+        .showcase-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 300px 300px; gap: 12px; }
+        .showcase-grid .item-1 { grid-column: 1; grid-row: 1 / 3; }
+        .showcase-grid .item-2 { grid-column: 2; grid-row: 1; }
+        .showcase-grid .item-3 { grid-column: 3; grid-row: 1; }
+        .showcase-grid .item-4 { grid-column: 2 / 4; grid-row: 2; }
+
+        /* Stats */
+        .stat-num { font-family: 'Cormorant Garamond', serif; font-size: clamp(3rem, 6vw, 5rem); font-style: italic; color: var(--gold); line-height: 1; }
+
+        /* Testimonials */
+        .testimonial-card { background: var(--linen); padding: 40px; position: relative; }
+        .testimonial-card::before { content: '"'; font-family: 'Cormorant Garamond', serif; font-size: 8rem; color: var(--gold); opacity: 0.3; position: absolute; top: -10px; left: 20px; line-height: 1; }
+
+        /* ============================================
+           BOOKING MODAL — MULTI-STEP
+        ============================================ */
+        .modal-overlay {
+            position: fixed; inset: 0; z-index: 800;
+            background: rgba(10,7,5,0.85);
+            backdrop-filter: blur(10px);
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; visibility: hidden;
+            transition: all 0.4s ease;
+            padding: 20px;
+        }
+        .modal-overlay.open { opacity: 1; visibility: visible; }
+        .modal-box {
+            background: var(--cream);
+            width: 100%; max-width: 680px;
+            max-height: 90vh; overflow-y: auto;
+            transform: translateY(30px);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+        }
+        .modal-overlay.open .modal-box { transform: translateY(0); }
+
+        /* Step panels */
+        .booking-step { display: none; padding: 60px; }
+        .booking-step.active { display: block; }
+
+        /* Progress bar */
+        .step-progress { display: flex; gap: 8px; margin-bottom: 40px; }
+        .step-dot {
+            flex: 1; height: 2px; background: rgba(30,23,18,0.12);
+            transition: background 0.4s ease;
+        }
+        .step-dot.done { background: var(--gold); }
+
+        /* Form field (same as global but inline so modal works standalone) */
+        .modal-field {
+            width: 100%; background: transparent;
+            border: none; border-bottom: 1px solid rgba(30,23,18,0.25);
+            padding: 12px 0; font-family: 'Jost', sans-serif;
+            font-size: 13px; color: var(--espresso); outline: none;
+            transition: border-color 0.3s ease;
+        }
+        .modal-field:focus { border-color: var(--gold); }
+        .modal-field::placeholder { color: var(--warm-gray); font-size: 11px; letter-spacing: 0.1em; }
+
+        /* Occasion chips */
+        .occasion-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+        .occasion-chip {
+            font-size: 9px; letter-spacing: 0.25em; text-transform: uppercase;
+            border: 1px solid rgba(30,23,18,0.2); padding: 8px 16px;
+            background: transparent; cursor: none; transition: all 0.3s ease;
+            color: var(--warm-gray); font-family: 'Jost', sans-serif;
+        }
+        .occasion-chip.selected { background: var(--espresso); color: var(--cream); border-color: var(--espresso); }
+
+        /* Seat selector */
+        .seat-btn {
+            width: 42px; height: 42px; border: 1px solid rgba(30,23,18,0.2);
+            background: transparent; font-family: 'Cormorant Garamond', serif;
+            font-size: 1.2rem; color: var(--espresso); cursor: none;
+            transition: all 0.3s ease; display: flex; align-items: center; justify-content: center;
+        }
+        .seat-btn.selected { background: var(--espresso); color: var(--cream); border-color: var(--espresso); }
+
+        /* Menu pre-select cards */
+        .menu-pick-section { margin-bottom: 32px; }
+        .menu-pick-item {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 14px 16px; border: 1px solid rgba(30,23,18,0.1);
+            margin-bottom: 8px; cursor: none; transition: all 0.3s ease;
+            gap: 12px;
+        }
+        .menu-pick-item:hover { border-color: rgba(201,168,76,0.4); }
+        .menu-pick-item.chosen { border-color: var(--gold); background: rgba(201,168,76,0.04); }
+        .menu-pick-item .pick-name { font-size: 13px; font-weight: 500; flex: 1; }
+        .menu-pick-item .pick-desc { font-size: 10px; color: var(--warm-gray); margin-top: 2px; }
+        .menu-pick-item .pick-price { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1rem; color: var(--gold); white-space: nowrap; }
+        .qty-ctrl { display: flex; align-items: center; gap: 8px; }
+        .qty-btn {
+            width: 28px; height: 28px; border: 1px solid rgba(30,23,18,0.2);
+            background: transparent; cursor: none; font-size: 14px;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s ease; color: var(--espresso); font-family: 'Jost', sans-serif;
+        }
+        .qty-btn:hover { background: var(--espresso); color: var(--cream); border-color: var(--espresso); }
+        .qty-num { font-size: 13px; min-width: 16px; text-align: center; font-weight: 500; }
+
+        /* Confirmation summary */
+        .confirm-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(30,23,18,0.06); font-size: 12px; }
+        .confirm-row:last-child { border-bottom: none; }
+        .confirm-section-title { font-size: 9px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); margin: 20px 0 10px; }
+
+        /* Total estimate bar */
+        .total-bar { background: var(--espresso); padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; margin-top: 20px; }
+
+        /* Success screen */
+        .success-screen { text-align: center; padding: 80px 60px; }
+
+        /* ============================================
+           FLOATING WHATSAPP
+        ============================================ */
+        .float-wa {
+            position: fixed; bottom: 32px; right: 32px; z-index: 700;
+            width: 56px; height: 56px; background: #25D366;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.2);
+            cursor: none; transition: transform 0.3s ease, box-shadow 0.3s ease;
+            text-decoration: none;
+        }
+        .float-wa:hover { transform: scale(1.1); box-shadow: 0 6px 32px rgba(0,0,0,0.3); }
+        .float-wa svg { width: 28px; height: 28px; fill: white; }
+        .float-wa-tooltip {
+            position: absolute; right: 68px; background: var(--espresso); color: var(--cream);
+            font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; padding: 8px 14px;
+            white-space: nowrap; opacity: 0; transform: translateX(8px);
+            transition: all 0.3s ease; pointer-events: none;
+        }
+        .float-wa:hover .float-wa-tooltip { opacity: 1; transform: translateX(0); }
+
+        /* ============================================
+           NEWSLETTER SECTION
+        ============================================ */
+        .newsletter-input {
+            background: transparent; border: none; border-bottom: 1px solid rgba(255,255,255,0.3);
+            color: var(--cream); font-family: 'Jost', sans-serif; font-size: 13px;
+            padding: 12px 0; outline: none; width: 100%; transition: border-color 0.3s;
+        }
+        .newsletter-input:focus { border-color: var(--gold); }
+        .newsletter-input::placeholder { color: rgba(255,255,255,0.4); font-size: 11px; letter-spacing: 0.1em; }
+
+        /* ============================================
+           LIVE AVAILABILITY TICKER
+        ============================================ */
+        .avail-ticker {
+            background: rgba(201,168,76,0.08);
+            border: 1px solid rgba(201,168,76,0.2);
+            padding: 12px 20px;
+            display: flex; align-items: center; gap: 12px;
+            margin-bottom: 28px;
+        }
+        .avail-dot { width: 8px; height: 8px; background: #4ade80; border-radius: 50%; animation: pulse-green 2s infinite; }
+        @keyframes pulse-green { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.4)} }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .showcase-grid { grid-template-columns: 1fr 1fr; grid-template-rows: 200px 200px; }
+            .showcase-grid .item-1 { grid-column: 1 / 3; grid-row: 1; }
+            .showcase-grid .item-4 { grid-column: 1 / 3; }
+            .booking-step { padding: 32px 24px; }
+        }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @media (max-width:1024px) {
+            .about-grid { grid-template-columns: 1fr !important; }
+            .desktop-nav { display: none !important; }
+            #menu-btn { display: flex !important; }
+            .showcase-grid .item-4 { grid-column: 2 / 4; }
+            nav { padding: 20px 24px !important; }
+            section { padding-left: 24px !important; padding-right: 24px !important; }
+        }
+        @media (max-width: 640px) {
+            .showcase-grid { grid-template-columns: 1fr !important; grid-template-rows: repeat(4, 200px) !important; }
+            .showcase-grid [class*="item-"] { grid-column: 1 !important; grid-row: auto !important; }
+            footer div[style*="grid-template-columns"] { grid-template-columns: 1fr 1fr !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Page Transition Curtain -->
+    <div id="page-transition" class="page-transition" style="transform:translateY(0)"></div>
+
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loading">
+        <div class="loading-text">Lumina.</div>
+        <div class="loading-bar-track"><div class="loading-bar"></div></div>
+    </div>
+
+    <!-- Entrance Gate -->
+    <div class="entrance-gate" id="entrance">
+        <p style="font-size:10px;letter-spacing:0.4em;text-transform:uppercase;opacity:0.5">Welcome to</p>
+        <h1 class="font-display" style="font-size:clamp(3rem,8vw,6rem);font-style:italic;font-weight:300;letter-spacing:0.05em">Café Lumina</h1>
+        <div class="gold-line"></div>
+        <button id="enter-btn" class="btn-gold">Enter Experience</button>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobile-menu">
+        <button id="close-menu" style="position:absolute;top:32px;right:32px;background:none;border:none;color:#FAF7F2;font-size:24px;cursor:none">✕</button>
+        <nav style="display:flex;flex-direction:column;align-items:center;gap:32px">
+            <a href="index.html" style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-style:italic;color:#FAF7F2;text-decoration:none">Home</a>
+            <a href="menu.html" style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-style:italic;color:#FAF7F2;text-decoration:none">Menu</a>
+            <a href="outlet.html" style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-style:italic;color:#FAF7F2;text-decoration:none">Outlets</a>
+            <a href="about.html" style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-style:italic;color:#FAF7F2;text-decoration:none">About</a>
+            <a href="career.html" style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-style:italic;color:#FAF7F2;text-decoration:none">Career</a>
+            <a href="contact.html" style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-style:italic;color:#FAF7F2;text-decoration:none">Contact</a>
+        </nav>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="glass-nav" style="position:fixed;width:100%;z-index:100;padding:24px 48px;display:flex;justify-content:space-between;align-items:center">
+        <a href="index.html" class="font-display" style="font-size:1.6rem;letter-spacing:0.15em;text-transform:uppercase;font-style:italic;text-decoration:none;color:var(--espresso)">Lumina.</a>
+        <div class="desktop-nav" style="display:flex;gap:40px;font-size:10px;font-weight:500;letter-spacing:0.2em;text-transform:uppercase">
+            <a href="index.html" class="hover-line" style="color:var(--gold);text-decoration:none">Home</a>
+            <a href="menu.html" class="hover-line" style="text-decoration:none;color:inherit">Menu</a>
+            <a href="outlet.html" class="hover-line" style="text-decoration:none;color:inherit">Outlets</a>
+            <a href="about.html" class="hover-line" style="text-decoration:none;color:inherit">About</a>
+            <a href="career.html" class="hover-line" style="text-decoration:none;color:inherit">Career</a>
+            <a href="contact.html" class="hover-line" style="text-decoration:none;color:inherit">Contact</a>
+        </div>
+        <button class="btn-gold" id="reserve-btn" style="font-size:9px;padding:10px 24px">Reserve</button>
+        <button id="menu-btn" style="display:none;background:none;border:none;cursor:none;flex-direction:column;gap:5px;padding:8px" aria-label="Menu">
+            <span style="width:24px;height:1px;background:var(--espresso);display:block"></span>
+            <span style="width:16px;height:1px;background:var(--espresso);display:block"></span>
+        </button>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero parallax-hero" id="main-content" style="display:none">
+        <div class="parallax-bg" style="background-image:url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&q=80&w=2000')"></div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content" style="height:100%;display:flex;align-items:flex-end;padding:80px 60px 80px">
+            <div style="max-width:900px">
+                <p style="font-size:10px;letter-spacing:0.5em;text-transform:uppercase;color:var(--gold-light);margin-bottom:20px;opacity:0;animation:fadeUp 0.8s 0.3s ease forwards">Est. 2026 · Kuala Lumpur</p>
+                <h1 class="hero-title" style="opacity:0;animation:fadeUp 0.9s 0.5s ease forwards">The Art<br>of Dining.</h1>
+                <div style="display:flex;gap:20px;margin-top:48px;opacity:0;animation:fadeUp 0.8s 0.8s ease forwards">
+                    <button class="btn-gold" id="reserve-btn-2">Reserve a Table</button>
+                    <a href="menu.html" class="btn-dark" style="background:transparent;border-color:rgba(255,255,255,0.4);color:white">View Menu</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Marquee -->
+    <div class="marquee-section" id="main-content-2" style="display:none">
+        <div class="marquee-wrapper">
+            <div class="marquee-track">
+                <span class="marquee-item">Gastronomic Excellence<span class="marquee-dot"></span></span>
+                <span class="marquee-item">Artisanal Craft<span class="marquee-dot"></span></span>
+                <span class="marquee-item">Parisian Elegance<span class="marquee-dot"></span></span>
+                <span class="marquee-item">Fine Dining KL<span class="marquee-dot"></span></span>
+                <span class="marquee-item">Curated Experiences<span class="marquee-dot"></span></span>
+                <span class="marquee-item">Premium Ingredients<span class="marquee-dot"></span></span>
+                <span class="marquee-item">Gastronomic Excellence<span class="marquee-dot"></span></span>
+                <span class="marquee-item">Artisanal Craft<span class="marquee-dot"></span></span>
+                <span class="marquee-item">Parisian Elegance<span class="marquee-dot"></span></span>
+                <span class="marquee-item">Fine Dining KL<span class="marquee-dot"></span></span>
+                <span class="marquee-item">Curated Experiences<span class="marquee-dot"></span></span>
+                <span class="marquee-item">Premium Ingredients<span class="marquee-dot"></span></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- About Teaser -->
+    <section style="padding:120px 60px;max-width:1400px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center" id="main-content-3" class="about-grid">
+        <div>
+            <p class="reveal" style="font-size:10px;letter-spacing:0.4em;text-transform:uppercase;color:var(--gold);margin-bottom:16px">Our Story</p>
+            <h2 class="font-display reveal" style="font-size:clamp(2.5rem,5vw,4rem);font-style:italic;font-weight:300;line-height:1.1;margin-bottom:32px">Where Light Meets<br><em style="font-weight:600">Culinary Art</em></h2>
+            <p class="reveal" style="font-size:13px;line-height:1.9;color:var(--warm-gray);margin-bottom:24px">Born from a vision to bring the soul of Parisian gastronomy to Kuala Lumpur, Café Lumina is where every meal is composed like a symphony, deliberate, beautiful, and unforgettable.</p>
+            <p class="reveal" style="font-size:13px;line-height:1.9;color:var(--warm-gray);margin-bottom:40px">"Lumina" meaning light and reflects our belief that great dining illuminates the spirit, transforming a meal into a memory.</p>
+            <a href="about.html" class="btn-dark reveal">Discover Our Story</a>
+        </div>
+        <div class="reveal-right">
+            <div class="img-zoom" style="height:600px">
+                <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&q=80&w=800" alt="Café Lumina Interior" style="width:100%;height:100%;object-fit:cover">
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section style="padding:0 60px 120px;max-width:1400px;margin:0 auto">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px">
+            <div class="feature-card reveal reveal-delay-1">
+                <div class="feature-num">01</div>
+                <h3 class="font-display" style="font-size:1.5rem;font-style:italic;margin-bottom:12px">Authentic Taste</h3>
+                <p style="font-size:12px;color:var(--warm-gray);line-height:1.8">Inspired by the finest Parisian bistros, crafted with Malaysian soul. Every bite tells a story of dual heritage.</p>
+            </div>
+            <div class="feature-card reveal reveal-delay-2">
+                <div class="feature-num">02</div>
+                <h3 class="font-display" style="font-size:1.5rem;font-style:italic;margin-bottom:12px">Artisanal Craft</h3>
+                <p style="font-size:12px;color:var(--warm-gray);line-height:1.8">Our chefs trained across Europe, bringing precision, tradition, and an obsessive attention to ingredient quality.</p>
+            </div>
+            <div class="feature-card reveal reveal-delay-3">
+                <div class="feature-num">03</div>
+                <h3 class="font-display" style="font-size:1.5rem;font-style:italic;margin-bottom:12px">Elegant Space</h3>
+                <p style="font-size:12px;color:var(--warm-gray);line-height:1.8">Architecture designed for intimacy — soft light, considered acoustics, and materials that age beautifully.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats -->
+    <section style="background:var(--espresso);padding:80px 60px">
+        <div style="max-width:1000px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:40px;text-align:center">
+            <div class="reveal"><div class="stat-num"><span data-count="3">0</span></div><p style="font-size:10px;letter-spacing:0.3em;text-transform:uppercase;color:var(--warm-gray);margin-top:8px">Locations</p></div>
+            <div class="reveal reveal-delay-1"><div class="stat-num"><span data-count="12">0</span></div><p style="font-size:10px;letter-spacing:0.3em;text-transform:uppercase;color:var(--warm-gray);margin-top:8px">Awards</p></div>
+            <div class="reveal reveal-delay-2"><div class="stat-num"><span data-count="48">0</span></div><p style="font-size:10px;letter-spacing:0.3em;text-transform:uppercase;color:var(--warm-gray);margin-top:8px">Menu Items</p></div>
+            <div class="reveal reveal-delay-3"><div class="stat-num"><span data-count="5000">0</span>+</div><p style="font-size:10px;letter-spacing:0.3em;text-transform:uppercase;color:var(--warm-gray);margin-top:8px">Happy Guests</p></div>
+        </div>
+    </section>
+
+    <!-- Image Showcase -->
+    <section style="padding:120px 60px;max-width:1400px;margin:0 auto">
+        <div style="text-align:center;margin-bottom:60px">
+            <p class="reveal" style="font-size:10px;letter-spacing:0.4em;text-transform:uppercase;color:var(--gold);margin-bottom:16px">The Experience</p>
+            <h2 class="font-display reveal" style="font-size:clamp(2rem,4vw,3.5rem);font-style:italic;font-weight:300">A Visual Journey</h2>
+        </div>
+        <div class="showcase-grid reveal">
+            <div class="item-1 img-zoom"><img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&q=80&w=600" alt="Fine Dining" style="width:100%;height:100%;object-fit:cover"></div>
+            <div class="item-2 img-zoom"><img src="https://images.unsplash.com/photo-1551218808-94e220e084d2?auto=format&fit=crop&q=80&w=600" alt="Coffee Art" style="width:100%;height:100%;object-fit:cover"></div>
+            <div class="item-3 img-zoom"><img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&q=80&w=600" alt="Ambiance" style="width:100%;height:100%;object-fit:cover"></div>
+            <div class="item-4 img-zoom"><img src="https://images.unsplash.com/photo-1559329007-40df8a9345d8?auto=format&fit=crop&q=80&w=1000" alt="Dessert" style="width:100%;height:100%;object-fit:cover"></div>
+        </div>
+    </section>
+
+    <!-- Signature Dish -->
+    <section style="background:var(--linen);padding:120px 60px">
+        <div style="max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center">
+            <div class="reveal-left img-zoom" style="height:500px">
+                <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&q=80&w=800" alt="Signature Dish" style="width:100%;height:100%;object-fit:cover">
+            </div>
+            <div>
+                <p class="reveal" style="font-size:10px;letter-spacing:0.4em;text-transform:uppercase;color:var(--gold);margin-bottom:16px">Chef's Signature</p>
+                <h2 class="font-display reveal" style="font-size:clamp(2rem,4vw,3.5rem);font-style:italic;font-weight:300;line-height:1.2;margin-bottom:24px">Wagyu Beef<br>Tenderloin</h2>
+                <div class="gold-line reveal" style="margin:0 0 24px;"></div>
+                <p class="reveal" style="font-size:13px;line-height:1.9;color:var(--warm-gray);margin-bottom:16px">Served with a truffle demi-glace reduction, confit shallots, and haricots verts. A tribute to classical French technique elevated by the finest Japanese Wagyu.</p>
+                <p class="reveal" style="font-family:'Cormorant Garamond',serif;font-size:2rem;font-style:italic;color:var(--gold);margin-bottom:32px">RM 120</p>
+                <a href="menu.html" class="btn-dark reveal">Explore Full Menu</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section style="padding:120px 60px;max-width:1400px;margin:0 auto">
+        <div style="text-align:center;margin-bottom:60px">
+            <p class="reveal" style="font-size:10px;letter-spacing:0.4em;text-transform:uppercase;color:var(--gold);margin-bottom:16px">What Guests Say</p>
+            <h2 class="font-display reveal" style="font-size:clamp(2rem,4vw,3rem);font-style:italic;font-weight:300">Words of Devotion</h2>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px">
+            <div class="testimonial-card reveal reveal-delay-1"><p style="font-size:13px;line-height:1.9;color:var(--warm-gray);position:relative;z-index:1;margin-top:40px">The Wagyu was nothing short of transcendent. Lumina has redefined what fine dining means in Malaysia.</p><p style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;margin-top:24px;color:var(--espresso)">— Datin Azura M.</p></div>
+            <div class="testimonial-card reveal reveal-delay-2"><p style="font-size:13px;line-height:1.9;color:var(--warm-gray);position:relative;z-index:1;margin-top:40px">A sanctuary in the city. Every detail — the light, the service, the flavour — is curated to perfection.</p><p style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;margin-top:24px;color:var(--espresso)">— Chef Marcus T.</p></div>
+            <div class="testimonial-card reveal reveal-delay-3"><p style="font-size:13px;line-height:1.9;color:var(--warm-gray);position:relative;z-index:1;margin-top:40px">We celebrated our anniversary here and the experience was so seamlessly beautiful, it felt like art.</p><p style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;margin-top:24px;color:var(--espresso)">— Priya & Arvind</p></div>
+        </div>
+    </section>
+
+    <!-- Newsletter Section (NEW) -->
+    <section style="background:var(--espresso);padding:80px 60px">
+        <div style="max-width:800px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center">
+            <div class="reveal">
+                <p style="font-size:10px;letter-spacing:0.4em;text-transform:uppercase;color:var(--gold);margin-bottom:12px">The Lumina Circle</p>
+                <h3 class="font-display" style="font-size:clamp(1.8rem,3vw,2.5rem);font-style:italic;font-weight:300;color:var(--cream);line-height:1.2">First to know.<br>First to dine.</h3>
+            </div>
+            <div class="reveal reveal-delay-2">
+                <p style="font-size:12px;color:var(--warm-gray);margin-bottom:24px;line-height:1.8">Exclusive events, seasonal menus, and private dining invitations — delivered to members only.</p>
+                <div style="display:flex;flex-direction:column;gap:16px" id="newsletter-form">
+                    <a href="https://wa.me/60312345678?text=Hi%20Caf%C3%A9%20Lumina!%20I%27d%20like%20to%20join%20The%20Lumina%20Circle." target="_blank" class="btn-gold" style="text-align:center;display:block;text-decoration:none">Join via WhatsApp</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section style="background:var(--espresso);padding:120px 60px;text-align:center;position:relative;overflow:hidden">
+        <div style="position:absolute;inset:0;background-image:url('https://images.unsplash.com/photo-1424847651672-bf20a4b0982b?auto=format&fit=crop&q=80&w=1500');background-size:cover;background-position:center;opacity:0.08"></div>
+        <div style="position:relative;z-index:1">
+            <p class="reveal" style="font-size:10px;letter-spacing:0.5em;text-transform:uppercase;color:var(--gold);margin-bottom:20px">Reservations</p>
+            <h2 class="font-display reveal" style="font-size:clamp(2.5rem,6vw,5rem);font-style:italic;font-weight:300;color:var(--cream);line-height:1.1;margin-bottom:40px">Reserve Your<br>Evening</h2>
+            <button class="btn-gold reveal" id="reserve-btn-3">Book a Table</button>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer style="background:var(--cream);padding:80px 60px 40px;border-top:1px solid rgba(30,23,18,0.08)">
+        <div style="max-width:1400px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:60px;margin-bottom:60px">
+            <div>
+                <h3 class="font-display" style="font-size:2rem;font-style:italic;margin-bottom:16px">Lumina.</h3>
+                <p style="font-size:12px;color:var(--warm-gray);line-height:1.8;max-width:260px">Where gastronomy meets artistry. Bringing Parisian elegance to the heart of Kuala Lumpur.</p>
+            </div>
+            <div>
+                <p style="font-size:10px;letter-spacing:0.3em;text-transform:uppercase;margin-bottom:20px;font-weight:500">Navigate</p>
+                <div style="display:flex;flex-direction:column;gap:10px">
+                    <a href="menu.html" class="hover-line" style="font-size:12px;color:var(--warm-gray);text-decoration:none">Menu</a>
+                    <a href="outlet.html" class="hover-line" style="font-size:12px;color:var(--warm-gray);text-decoration:none">Outlets</a>
+                    <a href="about.html" class="hover-line" style="font-size:12px;color:var(--warm-gray);text-decoration:none">About</a>
+                    <a href="career.html" class="hover-line" style="font-size:12px;color:var(--warm-gray);text-decoration:none">Career</a>
+                </div>
+            </div>
+            <div>
+                <p style="font-size:10px;letter-spacing:0.3em;text-transform:uppercase;margin-bottom:20px;font-weight:500">Contact</p>
+                <div style="display:flex;flex-direction:column;gap:10px">
+                    <a href="https://wa.me/60312345678" target="_blank" style="font-size:12px;color:var(--warm-gray);text-decoration:none">WhatsApp: +60 3-1234 5678</a>
+                    <p style="font-size:12px;color:var(--warm-gray)">+60 3-1234 5678</p>
+                </div>
+            </div>
+            <div>
+                <p style="font-size:10px;letter-spacing:0.3em;text-transform:uppercase;margin-bottom:20px;font-weight:500">Hours</p>
+                <div style="display:flex;flex-direction:column;gap:10px">
+                    <p style="font-size:12px;color:var(--warm-gray)">Mon – Fri: 10AM – 11PM</p>
+                    <p style="font-size:12px;color:var(--warm-gray)">Sat – Sun: 9AM – 12AM</p>
+                </div>
+            </div>
+        </div>
+        <div style="border-top:1px solid rgba(30,23,18,0.08);padding-top:24px;display:flex;justify-content:space-between;align-items:center">
+            <p style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--warm-gray)">&copy; 2026 Café Lumina. All rights reserved.</p>
+            <p style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--warm-gray)">KL · Bangsar · Penang</p>
+        </div>
+    </footer>
+
+    <!-- ============================================
+         FLOATING WHATSAPP BUTTON (NEW)
+    ============================================ -->
+    <a href="https://wa.me/601114459620?text=Hi%20Caf%C3%A9%20Lumina%2C%20I%27d%20like%20to%20make%20a%20reservation." target="_blank" class="float-wa" title="Chat on WhatsApp">
+        <span class="float-wa-tooltip">Chat with us</span>
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    </a>
+
+    <!-- ============================================
+         MULTI-STEP BOOKING MODAL (UPGRADED)
+    ============================================ -->
+    <div class="modal-overlay" id="booking-modal">
+        <div class="modal-box">
+
+            <!-- Close Button -->
+            <button id="close-modal" style="position:absolute;top:24px;right:24px;background:none;border:none;font-size:20px;cursor:none;opacity:0.4;z-index:10">✕</button>
+
+            <!-- STEP 1: Details + Occasion -->
+            <div class="booking-step active" id="step-1">
+                <div class="step-progress">
+                    <div class="step-dot done" id="dot-1"></div>
+                    <div class="step-dot" id="dot-2"></div>
+                    <div class="step-dot" id="dot-3"></div>
+                </div>
+
+                <div class="avail-ticker">
+                    <div class="avail-dot"></div>
+                    <p style="font-size:10px;letter-spacing:0.15em;color:var(--espresso)">Tables available tonight — booking confirmed instantly</p>
+                </div>
+
+                <p style="font-size:10px;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);margin-bottom:8px">Step 1 of 3</p>
+                <h2 class="font-display" style="font-size:2rem;font-style:italic;font-weight:300;margin-bottom:32px">Your Details</h2>
+
+                <div style="display:flex;flex-direction:column;gap:28px">
+                    <div>
+                        <label style="font-size:9px;letter-spacing:0.3em;text-transform:uppercase;display:block;margin-bottom:8px">Full Name</label>
+                        <input type="text" id="bk-name" class="modal-field" placeholder="Your full name">
+                    </div>
+                    <div>
+                        <label style="font-size:9px;letter-spacing:0.3em;text-transform:uppercase;display:block;margin-bottom:8px">WhatsApp Number</label>
+                        <input type="tel" id="bk-email" class="modal-field" placeholder="+60 12-345 6789">
+                    </div>
+                    <div>
+                        <label style="font-size:9px;letter-spacing:0.3em;text-transform:uppercase;display:block;margin-bottom:8px">Phone Number</label>
+                        <input type="tel" id="bk-phone" class="modal-field" placeholder="+60 12-345 6789">
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+                        <div>
+                            <label style="font-size:9px;letter-spacing:0.3em;text-transform:uppercase;display:block;margin-bottom:8px">Date</label>
+                            <input type="date" id="bk-date" class="modal-field">
+                        </div>
+                        <div>
+                            <label style="font-size:9px;letter-spacing:0.3em;text-transform:uppercase;display:block;margin-bottom:8px">Time</label>
+                            <select id="bk-time" class="modal-field">
+                                <option value="">Select time</option>
+                                <option>12:00 PM</option>
+                                <option>12:30 PM</option>
+                                <option>1:00 PM</option>
+                                <option>1:30 PM</option>
+                                <option>6:00 PM</option>
+                                <option>6:30 PM</option>
+                                <option>7:00 PM</option>
+                                <option>7:30 PM</option>
+                                <option>8:00 PM</option>
+                                <option>8:30 PM</option>
+                                <option>9:00 PM</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label style="font-size:9px;letter-spacing:0.3em;text-transform:uppercase;display:block;margin-bottom:12px">Number of Guests</label>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap" id="seat-selector">
+                            <button class="seat-btn" data-seats="1">1</button>
+                            <button class="seat-btn selected" data-seats="2">2</button>
+                            <button class="seat-btn" data-seats="3">3</button>
+                            <button class="seat-btn" data-seats="4">4</button>
+                            <button class="seat-btn" data-seats="5">5</button>
+                            <button class="seat-btn" data-seats="6">6</button>
+                            <button class="seat-btn" data-seats="8">8</button>
+                            <button class="seat-btn" data-seats="10">10+</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label style="font-size:9px;letter-spacing:0.3em;text-transform:uppercase;display:block;margin-bottom:4px">Occasion</label>
+                        <p style="font-size:10px;color:var(--warm-gray);margin-bottom:12px">Let us prepare something special</p>
+                        <div class="occasion-chips" id="occasion-chips">
+                            <button class="occasion-chip" data-occasion="Anniversary">Anniversary</button>
+                            <button class="occasion-chip" data-occasion="Birthday">Birthday</button>
+                            <button class="occasion-chip" data-occasion="Business Dining">Business Dining</button>
+                            <button class="occasion-chip" data-occasion="Date Night">Date Night</button>
+                            <button class="occasion-chip" data-occasion="Celebration">Celebration</button>
+                            <button class="occasion-chip" data-occasion="None">None</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label style="font-size:9px;letter-spacing:0.3em;text-transform:uppercase;display:block;margin-bottom:8px">Outlet</label>
+                        <select id="bk-outlet" class="modal-field">
+                            <option>KL City Centre – TRX Exchange</option>
+                            <option>Bangsar Village</option>
+                            <option>Penang – George Town</option>
+                        </select>
+                    </div>
+                    <div id="step1-error" style="display:none;font-size:11px;color:#c0392b;letter-spacing:0.05em">⚠ Please fill in all required fields.</div>
+                    <button class="btn-gold" style="width:100%;text-align:center" id="next-to-2">Continue — Choose Menu Items →</button>
+                </div>
+            </div>
+
+            <!-- STEP 2: Pre-select Menu -->
+            <div class="booking-step" id="step-2">
+                <div class="step-progress">
+                    <div class="step-dot done"></div>
+                    <div class="step-dot done"></div>
+                    <div class="step-dot"></div>
+                </div>
+                <p style="font-size:10px;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);margin-bottom:8px">Step 2 of 3</p>
+                <h2 class="font-display" style="font-size:2rem;font-style:italic;font-weight:300;margin-bottom:8px">Pre-Select Menu</h2>
+                <p style="font-size:11px;color:var(--warm-gray);margin-bottom:28px">Optional — helps our kitchen prepare. You can also order on the night.</p>
+
+                <!-- Starters -->
+                <div class="menu-pick-section">
+                    <p style="font-size:9px;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);margin-bottom:12px">Starters</p>
+                    <div class="menu-pick-item" data-id="s1" data-name="Truffle Mushroom Velouté" data-price="28">
+                        <div style="flex:1"><div class="pick-name">Truffle Mushroom Velouté</div><div class="pick-desc">Wild mushrooms, black truffle oil, crème fraîche</div></div>
+                        <span class="pick-price">RM 28</span>
+                        <div class="qty-ctrl"><button class="qty-btn minus" data-id="s1">−</button><span class="qty-num" id="qty-s1">0</span><button class="qty-btn plus" data-id="s1">+</button></div>
+                    </div>
+                    <div class="menu-pick-item" data-id="s2" data-name="Smoked Salmon Carpaccio" data-price="35">
+                        <div style="flex:1"><div class="pick-name">Smoked Salmon Carpaccio <span style="font-size:8px;color:var(--gold);border:1px solid var(--gold);padding:2px 6px;margin-left:6px">Chef's Pick</span></div><div class="pick-desc">Gravlax, citrus gel, cucumber ribbon, dill oil</div></div>
+                        <span class="pick-price">RM 35</span>
+                        <div class="qty-ctrl"><button class="qty-btn minus" data-id="s2">−</button><span class="qty-num" id="qty-s2">0</span><button class="qty-btn plus" data-id="s2">+</button></div>
+                    </div>
+                    <div class="menu-pick-item" data-id="s3" data-name="Seared Scallops" data-price="52">
+                        <div style="flex:1"><div class="pick-name">Seared Scallops <span style="font-size:8px;color:var(--gold);border:1px solid var(--gold);padding:2px 6px;margin-left:6px">Chef's Choice</span></div><div class="pick-desc">Hokkaido scallops, cauliflower purée, herb butter, lemon beurre blanc</div></div>
+                        <span class="pick-price">RM 52</span>
+                        <div class="qty-ctrl"><button class="qty-btn minus" data-id="s3">−</button><span class="qty-num" id="qty-s3">0</span><button class="qty-btn plus" data-id="s3">+</button></div>
+                    </div>
+                    <div class="menu-pick-item" data-id="s4" data-name="Burrata & Heirloom Tomato" data-price="42">
+                        <div style="flex:1"><div class="pick-name">Burrata & Heirloom Tomato <span style="font-size:8px;color:var(--gold);border:1px solid var(--gold);padding:2px 6px;margin-left:6px">Vegetarian</span></div><div class="pick-desc">Fresh burrata, slow-roasted tomato, basil oil, aged balsamic</div></div>
+                        <span class="pick-price">RM 42</span>
+                        <div class="qty-ctrl"><button class="qty-btn minus" data-id="s4">−</button><span class="qty-num" id="qty-s4">0</span><button class="qty-btn plus" data-id="s4">+</button></div>
+                    </div>
+                </div>
+
+                <!-- Mains -->
+                <div class="menu-pick-section">
+                    <p style="font-size:9px;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);margin-bottom:12px">Mains</p>
+                    <div class="menu-pick-item" data-id="m1" data-name="Wagyu Beef Tenderloin" data-price="120">
+                        <div style="flex:1"><div class="pick-name">Wagyu Beef Tenderloin <span style="font-size:8px;color:var(--gold);border:1px solid var(--gold);padding:2px 6px;margin-left:6px">Signature</span></div><div class="pick-desc">MS5+ Wagyu, truffle demi-glace, confit shallots</div></div>
+                        <span class="pick-price">RM 120</span>
+                        <div class="qty-ctrl"><button class="qty-btn minus" data-id="m1">−</button><span class="qty-num" id="qty-m1">0</span><button class="qty-btn plus" data-id="m1">+</button></div>
+                    </div>
+                    <div class="menu-pick-item" data-id="m2" data-name="Pan-Seared Sea Bass" data-price="65">
+                        <div style="flex:1"><div class="pick-name">Pan-Seared Sea Bass</div><div class="pick-desc">Saffron beurre blanc, fennel confit, samphire</div></div>
+                        <span class="pick-price">RM 65</span>
+                        <div class="qty-ctrl"><button class="qty-btn minus" data-id="m2">−</button><span class="qty-num" id="qty-m2">0</span><button class="qty-btn plus" data-id="m2">+</button></div>
+                    </div>
+                    <div class="menu-pick-item" data-id="m3" data-name="Duck Confit" data-price="85">
+                        <div style="flex:1"><div class="pick-name">Duck Confit</div><div class="pick-desc">48hr confit duck leg, lentil du Puy, cherry jus</div></div>
+                        <span class="pick-price">RM 85</span>
+                        <div class="qty-ctrl"><button class="qty-btn minus" data-id="m3">−</button><span class="qty-num" id="qty-m3">0</span><button class="qty-btn plus" data-id="m3">+</button></div>
+                    </div>
+                    <div class="menu-pick-item" data-id="m4" data-name="Wild Mushroom Risotto" data-price="55">
+                        <div style="flex:1"><div class="pick-name">Wild Mushroom Risotto <span style="font-size:8px;color:var(--gold);border:1px solid var(--gold);padding:2px 6px;margin-left:6px">Vegetarian</span></div><div class="pick-desc">Carnaroli rice, porcini, shiitake, truffle shavings</div></div>
+                        <span class="pick-price">RM 55</span>
+                        <div class="qty-ctrl"><button class="qty-btn minus" data-id="m4">−</button><span class="qty-num" id="qty-m4">0</span><button class="qty-btn plus" data-id="m4">+</button></div>
+                    </div>
+                </div>
+
+                <!-- Desserts -->
+                <div class="menu-pick-section">
+                    <p style="font-size:9px;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);margin-bottom:12px">Desserts</p>
+                    <div class="menu-pick-item" data-id="d1" data-name="Crème Brûlée Lumina" data-price="22">
+                        <div style="flex:1"><div class="pick-name">Crème Brûlée Lumina <span style="font-size:8px;color:var(--gold);border:1px solid var(--gold);padding:2px 6px;margin-left:6px">Classic</span></div><div class="pick-desc">Madagascar vanilla, tahitian custard, caramelised crust</div></div>
+                        <span class="pick-price">RM 22</span>
+                        <div class="qty-ctrl"><button class="qty-btn minus" data-id="d1">−</button><span class="qty-num" id="qty-d1">0</span><button class="qty-btn plus" data-id="d1">+</button></div>
+                    </div>
+                    <div class="menu-pick-item" data-id="d2" data-name="Valrhona Chocolate Fondant" data-price="28">
+                        <div style="flex:1"><div class="pick-name">Valrhona Chocolate Fondant</div><div class="pick-desc">70% dark chocolate, salted caramel core, vanilla bean ice cream</div></div>
+                        <span class="pick-price">RM 28</span>
+                        <div class="qty-ctrl"><button class="qty-btn minus" data-id="d2">−</button><span class="qty-num" id="qty-d2">0</span><button class="qty-btn plus" data-id="d2">+</button></div>
+                    </div>
+                    <div class="menu-pick-item" data-id="d3" data-name="Berry Chantilly Éclair" data-price="27">
+                        <div style="flex:1"><div class="pick-name">Berry Chantilly Éclair <span style="font-size:8px;color:var(--gold);border:1px solid var(--gold);padding:2px 6px;margin-left:6px">Signature</span></div><div class="pick-desc">Choux pastry, vanilla Chantilly cream, fresh berries, white chocolate glaze</div></div>
+                        <span class="pick-price">RM 27</span>
+                        <div class="qty-ctrl"><button class="qty-btn minus" data-id="d3">−</button><span class="qty-num" id="qty-d3">0</span><button class="qty-btn plus" data-id="d3">+</button></div>
+                    </div>
+                    <div class="menu-pick-item" data-id="d4" data-name="Mille-Feuille" data-price="32">
+                        <div style="flex:1"><div class="pick-name">Mille-Feuille</div><div class="pick-desc">Caramelised puff pastry, vanilla mousseline, seasonal berry compote</div></div>
+                        <span class="pick-price">RM 32</span>
+                        <div class="qty-ctrl"><button class="qty-btn minus" data-id="d4">−</button><span class="qty-num" id="qty-d4">0</span><button class="qty-btn plus" data-id="d4">+</button></div>
+                    </div>
+                </div>
+
+                <!-- Beverages -->
+                <div class="menu-pick-section">
+                    <p style="font-size:9px;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);margin-bottom:12px">Beverages</p>
+                    <div class="menu-pick-item" data-id="b1" data-name="Signature Lumina Latte" data-price="15">
+                        <div style="flex:1"><div class="pick-name">Signature Lumina Latte</div><div class="pick-desc">Single-origin Ethiopia Yirgacheffe, oat milk, house gold dust</div></div>
+                        <span class="pick-price">RM 15</span>
+                        <div class="qty-ctrl"><button class="qty-btn minus" data-id="b1">−</button><span class="qty-num" id="qty-b1">0</span><button class="qty-btn plus" data-id="b1">+</button></div>
+                    </div>
+                    <div class="menu-pick-item" data-id="b2" data-name="Artisanal Tea Selection" data-price="18">
+                        <div style="flex:1"><div class="pick-name">Artisanal Tea Selection</div><div class="pick-desc">Darjeeling, Yunnan & Cameron Highlands estates</div></div>
+                        <span class="pick-price">RM 18</span>
+                        <div class="qty-ctrl"><button class="qty-btn minus" data-id="b2">−</button><span class="qty-num" id="qty-b2">0</span><button class="qty-btn plus" data-id="b2">+</button></div>
+                    </div>
+                    <div class="menu-pick-item" data-id="b3" data-name="Cold Brew Prestige" data-price="20">
+                        <div style="flex:1"><div class="pick-name">Cold Brew Prestige</div><div class="pick-desc">24-hour cold extraction, served over Himalayan ice sphere</div></div>
+                        <span class="pick-price">RM 20</span>
+                        <div class="qty-ctrl"><button class="qty-btn minus" data-id="b3">−</button><span class="qty-num" id="qty-b3">0</span><button class="qty-btn plus" data-id="b3">+</button></div>
+                    </div>
+                    <div class="menu-pick-item" data-id="b4" data-name="Elderflower Citrus Spritz" data-price="22">
+                        <div style="flex:1"><div class="pick-name">Elderflower Citrus Spritz <span style="font-size:8px;color:var(--gold);border:1px solid var(--gold);padding:2px 6px;margin-left:6px">N/A</span></div><div class="pick-desc">Homemade elderflower cordial, yuzu, sparkling water</div></div>
+                        <span class="pick-price">RM 22</span>
+                        <div class="qty-ctrl"><button class="qty-btn minus" data-id="b4">−</button><span class="qty-num" id="qty-b4">0</span><button class="qty-btn plus" data-id="b4">+</button></div>
+                    </div>
+                    <div class="menu-pick-item" data-id="b5" data-name="Lychee Rose Elixir" data-price="24">
+                        <div style="flex:1"><div class="pick-name">Lychee Rose Elixir <span style="font-size:8px;color:var(--gold);border:1px solid var(--gold);padding:2px 6px;margin-left:6px">Signature</span></div><div class="pick-desc">Fresh lychee, rose syrup, sparkling mineral water, lime</div></div>
+                        <span class="pick-price">RM 24</span>
+                        <div class="qty-ctrl"><button class="qty-btn minus" data-id="b5">−</button><span class="qty-num" id="qty-b5">0</span><button class="qty-btn plus" data-id="b5">+</button></div>
+                    </div>
+                    <div class="menu-pick-item" data-id="b6" data-name="Signature Still Water" data-price="4">
+                        <div style="flex:1"><div class="pick-name">Signature Still Water <span style="font-size:8px;color:var(--gold);border:1px solid var(--gold);padding:2px 6px;margin-left:6px">Signature</span></div><div class="pick-desc">Premium purified still water, served chilled</div></div>
+                        <span class="pick-price">RM 4</span>
+                        <div class="qty-ctrl"><button class="qty-btn minus" data-id="b6">−</button><span class="qty-num" id="qty-b6">0</span><button class="qty-btn plus" data-id="b6">+</button></div>
+                    </div>
+                </div>
+
+                <!-- Running Total -->
+                <div style="background:var(--linen);padding:16px 20px;display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+                    <span style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--warm-gray)">Estimated Pre-Order</span>
+                    <span class="font-display" style="font-style:italic;font-size:1.4rem;color:var(--gold)" id="running-total">RM 0</span>
+                </div>
+
+                <div style="display:flex;gap:12px">
+                    <button class="btn-dark" style="flex:1;text-align:center" id="back-to-1">← Back</button>
+                    <button class="btn-gold" style="flex:2;text-align:center" id="next-to-3">Review Booking →</button>
+                </div>
+            </div>
+
+            <!-- STEP 3: Confirmation Summary -->
+            <div class="booking-step" id="step-3">
+                <div class="step-progress">
+                    <div class="step-dot done"></div>
+                    <div class="step-dot done"></div>
+                    <div class="step-dot done"></div>
+                </div>
+                <p style="font-size:10px;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);margin-bottom:8px">Step 3 of 3</p>
+                <h2 class="font-display" style="font-size:2rem;font-style:italic;font-weight:300;margin-bottom:32px">Confirm Booking</h2>
+
+                <!-- Booking Summary -->
+                <div style="background:var(--linen);padding:24px">
+                    <p class="confirm-section-title">Reservation Details</p>
+                    <div class="confirm-row"><span style="color:var(--warm-gray)">Name</span><span id="sum-name" style="font-weight:500">—</span></div>
+                    <div class="confirm-row"><span style="color:var(--warm-gray)">WhatsApp</span><span id="sum-email">—</span></div>
+                    <div class="confirm-row"><span style="color:var(--warm-gray)">Phone</span><span id="sum-phone">—</span></div>
+                    <div class="confirm-row"><span style="color:var(--warm-gray)">Outlet</span><span id="sum-outlet">—</span></div>
+                    <div class="confirm-row"><span style="color:var(--warm-gray)">Date & Time</span><span id="sum-datetime">—</span></div>
+                    <div class="confirm-row"><span style="color:var(--warm-gray)">Guests</span><span id="sum-guests">—</span></div>
+                    <div class="confirm-row"><span style="color:var(--warm-gray)">Occasion</span><span id="sum-occasion">—</span></div>
+                </div>
+
+                <div style="background:var(--linen);padding:24px;margin-top:2px" id="menu-summary-box">
+                    <p class="confirm-section-title" style="margin-top:0">Pre-Selected Menu</p>
+                    <div id="sum-menu-items">
+                        <p style="font-size:11px;color:var(--warm-gray);font-style:italic">No items pre-selected — you can order on the night.</p>
+                    </div>
+                    <div class="total-bar" id="sum-total-bar" style="display:none">
+                        <span style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,255,255,0.6)">Estimated Total</span>
+                        <span class="font-display" style="font-style:italic;font-size:1.4rem;color:var(--gold)" id="sum-total">RM 0</span>
+                    </div>
+                </div>
+
+                <div style="margin-top:20px;padding:16px;border:1px solid rgba(30,23,18,0.1)">
+                    <label style="font-size:9px;letter-spacing:0.3em;text-transform:uppercase;display:block;margin-bottom:8px">Special Requests / Dietary Notes</label>
+                    <textarea id="bk-notes" rows="3" class="modal-field" placeholder="Allergies, dietary requirements, special setup..."></textarea>
+                </div>
+
+                <p style="font-size:10px;color:var(--warm-gray);margin:16px 0;line-height:1.7">Kami akan hubungi anda via WhatsApp untuk pengesahan. Pre-selected items adalah anggaran — pesanan akhir diambil di meja.</p>
+
+                <div style="display:flex;gap:12px">
+                    <button class="btn-dark" style="flex:1;text-align:center" id="back-to-2">← Back</button>
+                    <button class="btn-gold" style="flex:2;text-align:center" id="confirm-booking">Confirm Reservation ✓</button>
+                </div>
+            </div>
+
+            <!-- SUCCESS SCREEN -->
+            <div class="booking-step" id="step-success">
+                <div style="text-align:center;padding:40px 20px">
+                    <div style="width:64px;height:64px;border:1px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 28px;font-size:24px;color:var(--gold)">✓</div>
+                    <p style="font-size:10px;letter-spacing:0.4em;text-transform:uppercase;color:var(--gold);margin-bottom:12px">Reservation Confirmed</p>
+                    <h2 class="font-display" style="font-size:2.2rem;font-style:italic;font-weight:300;margin-bottom:16px">We look forward<br>to welcoming you.</h2>
+                    <div class="gold-line" style="margin:0 auto 24px"></div>
+                    <p style="font-size:12px;color:var(--warm-gray);line-height:1.8;margin-bottom:8px">Tempahan anda telah dihantar. Kami akan hubungi anda via WhatsApp untuk pengesahan.</p>
+                    <p style="font-size:11px;color:var(--warm-gray);margin-bottom:32px">For changes or cancellations, contact us at least 4 hours in advance.</p>
+                    <p style="font-size:11px;color:var(--warm-gray)">WhatsApp: +60 3-1234 5678</p>
+                    <button class="btn-dark" style="margin-top:32px" id="close-success">Close</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="global.js"></script>
+    <script>
+        // ---- Loading + Entrance ----
+        setTimeout(() => {
+            document.getElementById('loading').classList.add('done');
+            document.getElementById('entrance').classList.add('visible');
+        }, 2200);
+
+        document.getElementById('enter-btn').addEventListener('click', () => {
+            const gate = document.getElementById('entrance');
+            gate.classList.add('leaving');
+            ['main-content','main-content-2','main-content-3'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.style.display = '';
+            });
+            setTimeout(() => gate.style.display = 'none', 1000);
+        });
+
+        // Hide initially
+        document.getElementById('main-content').style.display = 'none';
+        document.getElementById('main-content-2').style.display = 'none';
+        document.getElementById('main-content-3').style.display = 'none';
+
+        // ---- Modal open/close ----
+        const modal = document.getElementById('booking-modal');
+        ['reserve-btn','reserve-btn-2','reserve-btn-3'].forEach(id => {
+            document.getElementById(id)?.addEventListener('click', () => {
+                modal.classList.add('open');
+                goToStep(1);
+            });
+        });
+        document.getElementById('close-modal').addEventListener('click', () => modal.classList.remove('open'));
+        document.getElementById('close-success')?.addEventListener('click', () => modal.classList.remove('open'));
+        modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+
+        // ---- Step navigation ----
+        function goToStep(n) {
+            document.querySelectorAll('.booking-step').forEach(s => s.classList.remove('active'));
+            document.getElementById('step-' + (n === 4 ? 'success' : n)).classList.add('active');
+            document.querySelector('.modal-box').scrollTop = 0;
+        }
+
+        // ---- Seat selector ----
+        let selectedSeats = 2;
+        document.getElementById('seat-selector').addEventListener('click', e => {
+            const btn = e.target.closest('.seat-btn');
+            if (!btn) return;
+            document.querySelectorAll('.seat-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            selectedSeats = btn.dataset.seats;
+        });
+
+        // ---- Occasion chips ----
+        let selectedOccasion = '';
+        document.getElementById('occasion-chips').addEventListener('click', e => {
+            const chip = e.target.closest('.occasion-chip');
+            if (!chip) return;
+            document.querySelectorAll('.occasion-chip').forEach(c => c.classList.remove('selected'));
+            chip.classList.add('selected');
+            selectedOccasion = chip.dataset.occasion;
+        });
+
+        // ---- Step 1 → 2 ----
+        document.getElementById('next-to-2').addEventListener('click', () => {
+            const name = document.getElementById('bk-name').value.trim();
+            const waNum = document.getElementById('bk-email').value.trim();
+            const date = document.getElementById('bk-date').value;
+            const time = document.getElementById('bk-time').value;
+            const err = document.getElementById('step1-error');
+            if (!name || !waNum || !date || !time) {
+                err.style.display = 'block';
+                return;
+            }
+            err.style.display = 'none';
+            goToStep(2);
+        });
+
+        // ---- Step 2 qty controls ----
+        const menuData = {};
+        document.querySelectorAll('.menu-pick-item').forEach(item => {
+            menuData[item.dataset.id] = {
+                name: item.dataset.name,
+                price: parseInt(item.dataset.price),
+                qty: 0
+            };
+        });
+
+        function updateTotal() {
+            let total = 0;
+            Object.values(menuData).forEach(d => total += d.price * d.qty);
+            document.getElementById('running-total').textContent = 'RM ' + total;
+            return total;
+        }
+
+        document.querySelectorAll('.qty-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const id = btn.dataset.id;
+                const isPlus = btn.classList.contains('plus');
+                if (isPlus) {
+                    menuData[id].qty++;
+                } else {
+                    if (menuData[id].qty > 0) menuData[id].qty--;
+                }
+                document.getElementById('qty-' + id).textContent = menuData[id].qty;
+                const item = document.querySelector(`.menu-pick-item[data-id="${id}"]`);
+                item.classList.toggle('chosen', menuData[id].qty > 0);
+                updateTotal();
+            });
+        });
+
+        // ---- Step 2 → 3 (build summary) ----
+        document.getElementById('next-to-3').addEventListener('click', () => {
+            // Fill summary
+            document.getElementById('sum-name').textContent = document.getElementById('bk-name').value;
+            document.getElementById('sum-email').textContent = document.getElementById('bk-email').value;
+            document.getElementById('sum-phone').textContent = document.getElementById('bk-phone').value || '—';
+            document.getElementById('sum-outlet').textContent = document.getElementById('bk-outlet').value;
+            document.getElementById('sum-datetime').textContent = document.getElementById('bk-date').value + ' · ' + document.getElementById('bk-time').value;
+            document.getElementById('sum-guests').textContent = selectedSeats + ' guest' + (selectedSeats > 1 ? 's' : '');
+            document.getElementById('sum-occasion').textContent = selectedOccasion || 'None';
+
+            // Menu items
+            const chosenItems = Object.values(menuData).filter(d => d.qty > 0);
+            const menuContainer = document.getElementById('sum-menu-items');
+            if (chosenItems.length === 0) {
+                menuContainer.innerHTML = '<p style="font-size:11px;color:var(--warm-gray);font-style:italic">No items pre-selected — you can order on the night.</p>';
+                document.getElementById('sum-total-bar').style.display = 'none';
+            } else {
+                menuContainer.innerHTML = chosenItems.map(d =>
+                    `<div class="confirm-row"><span style="color:var(--warm-gray)">${d.name} ×${d.qty}</span><span>RM ${d.price * d.qty}</span></div>`
+                ).join('');
+                const total = chosenItems.reduce((s,d) => s + d.price * d.qty, 0);
+                document.getElementById('sum-total').textContent = 'RM ' + total;
+                document.getElementById('sum-total-bar').style.display = 'flex';
+            }
+            goToStep(3);
+        });
+
+        // ---- Back buttons ----
+        document.getElementById('back-to-1').addEventListener('click', () => goToStep(1));
+        document.getElementById('back-to-2').addEventListener('click', () => goToStep(2));
+
+        // ---- Confirm ----
+        document.getElementById('confirm-booking').addEventListener('click', () => {
+            const name     = document.getElementById('bk-name').value;
+            const waNum    = document.getElementById('bk-email').value;
+            const phone    = document.getElementById('bk-phone').value || '—';
+            const outlet   = document.getElementById('bk-outlet').value;
+            const date     = document.getElementById('bk-date').value;
+            const time     = document.getElementById('bk-time').value;
+            const notes    = document.getElementById('bk-notes').value || '—';
+            const occasion = selectedOccasion || 'None';
+            const guests   = selectedSeats;
+
+            // Build menu list
+            const chosenItems = Object.values(menuData).filter(d => d.qty > 0);
+            const menuText = chosenItems.length > 0
+                ? chosenItems.map(d => `  - ${d.name} ×${d.qty} (RM ${d.price * d.qty})`).join('\n')
+                : '  Tiada pre-order';
+            const total = chosenItems.reduce((s, d) => s + d.price * d.qty, 0);
+
+            // Build WA message
+            const message =
+`🍽️ *Reservasi Café Lumina*
+
+👤 Nama: ${name}
+📞 No. WhatsApp: ${waNum}
+📱 No. Telefon: ${phone}
+📍 Outlet: ${outlet}
+📅 Tarikh & Masa: ${date} · ${time}
+👥 Tetamu: ${guests}
+🎉 Majlis: ${occasion}
+
+🛒 *Pre-Order Menu:*
+${menuText}${total > 0 ? `\n\n💰 Jumlah Anggaran: RM ${total}` : ''}
+
+📝 Permintaan Khas: ${notes}
+
+Terima kasih! Sila sahkan tempahan saya. 🙏`;
+
+            // Redirect to WhatsApp
+            const waNumber = '601114459620'; // ← TUKAR kepada nombor WA restoran
+            window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`, '_blank');
+
+            // Show success screen
+            document.getElementById('success-email').textContent = waNum;
+            goToStep(4);
+        });
+
+        // Newsletter — replaced with WhatsApp link, no JS needed
+    </script>
+</body>
+</html>

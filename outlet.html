@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Outlets | Café Lumina</title>
+    <link rel="stylesheet" href="global.css">
+    <style>
+        .outlet-card {
+            display: grid; grid-template-columns: 1fr 1fr;
+            min-height: 500px; overflow: hidden;
+            margin-bottom: 2px;
+        }
+        .outlet-card.reverse { direction: rtl; }
+        .outlet-card.reverse > * { direction: ltr; }
+        .outlet-img { overflow: hidden; position: relative; }
+        .outlet-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.7s cubic-bezier(0.16,1,0.3,1); }
+        .outlet-card:hover .outlet-img img { transform: scale(1.05); }
+        .outlet-info {
+            background: var(--linen); padding: 80px 60px;
+            display: flex; flex-direction: column; justify-content: center;
+        }
+        .outlet-card.dark .outlet-info { background: var(--espresso); }
+        @media (max-width: 768px) {
+            .outlet-card { grid-template-columns: 1fr; }
+            .outlet-card.reverse { direction: ltr; }
+        }
+    </style>
+</head>
+<body>
+    <div id="page-transition" class="page-transition" style="transform:translateY(0)"></div>
+
+    <div class="mobile-menu" id="mobile-menu">
+        <button id="close-menu" style="position:absolute;top:32px;right:32px;background:none;border:none;color:#FAF7F2;font-size:24px;cursor:none">✕</button>
+        <nav style="display:flex;flex-direction:column;align-items:center;gap:32px">
+            <a href="index.html" style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-style:italic;color:#FAF7F2;text-decoration:none">Home</a>
+            <a href="menu.html" style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-style:italic;color:#FAF7F2;text-decoration:none">Menu</a>
+            <a href="outlet.html" style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-style:italic;color:var(--gold);text-decoration:none">Outlets</a>
+            <a href="about.html" style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-style:italic;color:#FAF7F2;text-decoration:none">About</a>
+            <a href="career.html" style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-style:italic;color:#FAF7F2;text-decoration:none">Career</a>
+            <a href="contact.html" style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-style:italic;color:#FAF7F2;text-decoration:none">Contact</a>
+        </nav>
+    </div>
+
+    <nav class="glass-nav" style="position:fixed;width:100%;z-index:100;padding:24px 48px;display:flex;justify-content:space-between;align-items:center">
+        <a href="index.html" class="font-display" style="font-size:1.6rem;letter-spacing:0.15em;text-transform:uppercase;font-style:italic;text-decoration:none;color:var(--espresso)">Lumina.</a>
+        <div class="desktop-nav" style="display:flex;gap:40px;font-size:10px;font-weight:500;letter-spacing:0.2em;text-transform:uppercase">
+            <a href="index.html" class="hover-line" style="text-decoration:none;color:inherit">Home</a>
+            <a href="menu.html" class="hover-line" style="text-decoration:none;color:inherit">Menu</a>
+            <a href="outlet.html" class="hover-line" style="color:var(--gold);text-decoration:none">Outlets</a>
+            <a href="about.html" class="hover-line" style="text-decoration:none;color:inherit">About</a>
+            <a href="career.html" class="hover-line" style="text-decoration:none;color:inherit">Career</a>
+            <a href="contact.html" class="hover-line" style="text-decoration:none;color:inherit">Contact</a>
+        </div>
+        <button id="menu-btn" style="display:none;background:none;border:none;cursor:none;flex-direction:column;gap:5px;padding:8px" aria-label="Menu">
+            <span style="width:24px;height:1px;background:var(--espresso);display:block"></span>
+            <span style="width:16px;height:1px;background:var(--espresso);display:block"></span>
+        </button>
+    </nav>
+
+    <!-- Page Header -->
+    <div style="height:55vh;min-height:400px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center">
+        <div class="parallax-bg" style="background-image:url('https://images.unsplash.com/photo-1481833761820-0509d3217039?auto=format&fit=crop&q=80&w=1800');"></div>
+        <div style="position:absolute;inset:0;background:rgba(10,7,5,0.6)"></div>
+        <div style="position:relative;z-index:2;text-align:center;color:white">
+            <p style="font-size:10px;letter-spacing:0.5em;text-transform:uppercase;color:var(--gold-light);margin-bottom:16px">Where to Find Us</p>
+            <h1 class="font-display" style="font-size:clamp(3rem,8vw,6rem);font-style:italic;font-weight:300">Our Locations</h1>
+        </div>
+    </div>
+
+    <!-- Outlets -->
+    <main style="padding-top:2px">
+
+        <!-- Outlet 1 -->
+        <div class="outlet-card reveal">
+            <div class="outlet-img">
+                <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&q=80&w=900" alt="TRX Outlet">
+            </div>
+            <div class="outlet-info">
+                <p style="font-size:10px;letter-spacing:0.4em;text-transform:uppercase;color:var(--gold);margin-bottom:16px">Flagship</p>
+                <h2 class="font-display" style="font-size:2.5rem;font-style:italic;font-weight:300;margin-bottom:24px">KL City Centre<br>TRX Exchange</h2>
+                <div class="gold-line" style="margin:0 0 32px"></div>
+                <p style="font-size:12px;color:var(--warm-gray);line-height:2;margin-bottom:12px">
+                    Level G.77.0, The Exchange TRX<br>
+                    Persiaran TRX, Imbi, 55188 Kuala Lumpur
+                </p>
+                <p style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);margin-bottom:8px">10:00 AM – 10:00 PM Daily</p>
+                <p style="font-size:11px;color:var(--warm-gray);margin-bottom:32px">+60 12-325 2361</p>
+                <a href="https://www.google.com/maps/place/?q=place_id:ChIJlwD_Dj43zDERYMSwHeYdBw0" target="_blank" class="btn-dark" style="display:inline-block">Get Directions</a>
+            </div>
+        </div>
+
+        <!-- Outlet 2 -->
+        <div class="outlet-card reverse dark reveal">
+            <div class="outlet-img">
+                <img src="https://images.unsplash.com/photo-1559305616-3f99cd43e353?auto=format&fit=crop&q=80&w=900" alt="Bangsar Outlet">
+            </div>
+            <div class="outlet-info">
+                <p style="font-size:10px;letter-spacing:0.4em;text-transform:uppercase;color:var(--gold);margin-bottom:16px">Location 02</p>
+                <h2 class="font-display" style="font-size:2.5rem;font-style:italic;font-weight:300;color:var(--cream);margin-bottom:24px">Bangsar Village</h2>
+                <div class="gold-line" style="margin:0 0 32px"></div>
+                <p style="font-size:12px;color:var(--warm-gray);line-height:2;margin-bottom:12px">
+                    Level 1, F18, Bangsar Village II<br>
+                    Jalan Telawi 2, 59100 Bangsar
+                </p>
+                <p style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);margin-bottom:8px">9:00 AM – 11:00 PM Daily</p>
+                <p style="font-size:11px;color:var(--warm-gray);margin-bottom:32px">+60 3-2282 8301</p>
+                <a href="https://www.google.com/maps/place/?q=place_id:ChIJORs3QZhJzDERF8xk1sd4w2k" target="_blank" class="btn-gold" style="display:inline-block">Get Directions</a>
+            </div>
+        </div>
+
+        <!-- Outlet 3 -->
+        <div class="outlet-card reveal">
+            <div class="outlet-img">
+                <img src="https://images.unsplash.com/photo-1445116572660-236099ec97a0?auto=format&fit=crop&q=80&w=900" alt="Penang Outlet">
+            </div>
+            <div class="outlet-info">
+                <p style="font-size:10px;letter-spacing:0.4em;text-transform:uppercase;color:var(--gold);margin-bottom:16px">Location 03</p>
+                <h2 class="font-display" style="font-size:2.5rem;font-style:italic;font-weight:300;margin-bottom:24px">Penang<br>George Town</h2>
+                <div class="gold-line" style="margin:0 0 32px"></div>
+                <p style="font-size:12px;color:var(--warm-gray);line-height:2;margin-bottom:12px">
+                    278, Lebuh Pantai<br>
+                    10300 George Town, Penang
+                </p>
+                <p style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);margin-bottom:8px">11:00 AM – 11:00 PM Daily</p>
+                <p style="font-size:11px;color:var(--warm-gray);margin-bottom:32px">+60 10-833 6193</p>
+                <a href="https://www.google.com/maps/place/?q=place_id:ChIJHRGMP9fDSjARuFFMSxjOse8" target="_blank" class="btn-dark" style="display:inline-block">Get Directions</a>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Coming Soon -->
+    <section style="background:var(--espresso);padding:100px 60px;text-align:center">
+        <p class="reveal" style="font-size:10px;letter-spacing:0.5em;text-transform:uppercase;color:var(--gold);margin-bottom:20px">On The Horizon</p>
+        <h2 class="font-display reveal" style="font-size:clamp(2rem,5vw,4rem);font-style:italic;font-weight:300;color:var(--cream);margin-bottom:16px">Singapore, 2027.</h2>
+        <p class="reveal" style="font-size:13px;color:var(--warm-gray);max-width:400px;margin:0 auto">Our fourth chapter begins. Stay tuned for the most refined Lumina yet.</p>
+    </section>
+
+    <footer style="background:var(--espresso);padding:40px 60px;text-align:center;border-top:1px solid rgba(255,255,255,0.05)">
+        <p style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--warm-gray)">&copy; 2026 Café Lumina · KL · Bangsar · Penang</p>
+    </footer>
+
+    <style>
+        @media (max-width:1024px) {
+            .desktop-nav { display: none !important; }
+            #menu-btn { display: flex !important; }
+            nav { padding: 20px 24px !important; }
+            .outlet-card { grid-template-columns: 1fr !important; min-height: auto !important; }
+            .outlet-card.reverse { direction: ltr !important; }
+            .outlet-info { padding: 48px 24px !important; }
+        }
+    </style>
+
+    <script src="global.js"></script>
+</body>
+</html>

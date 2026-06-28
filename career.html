@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Career | Café Lumina</title>
+    <link rel="stylesheet" href="global.css">
+    <style>
+        .position-card {
+            border-bottom: 1px solid rgba(30,23,18,0.08);
+            padding: 32px 0;
+            display: flex; justify-content: space-between; align-items: center;
+            cursor: pointer; transition: padding-left 0.3s ease;
+            position: relative;
+        }
+        .position-card::after {
+            content: '→';
+            font-size: 18px; color: var(--gold);
+            opacity: 0; transform: translateX(-10px);
+            transition: all 0.3s ease;
+        }
+        .position-card:hover { padding-left: 16px; }
+        .position-card:hover::after { opacity: 1; transform: translateX(0); }
+        .benefit-card {
+            padding: 40px 32px;
+            border: 1px solid rgba(30,23,18,0.08);
+            transition: border-color 0.3s ease, transform 0.3s ease;
+        }
+        .benefit-card:hover { border-color: var(--gold); transform: translateY(-4px); }
+        .form-field {
+            width: 100%; background: transparent;
+            border: none; border-bottom: 1px solid rgba(30,23,18,0.2);
+            padding: 14px 0; font-family: 'Jost', sans-serif;
+            font-size: 13px; color: var(--espresso); outline: none;
+            transition: border-color 0.3s ease;
+        }
+        .form-field:focus { border-color: var(--gold); }
+        .form-field::placeholder { color: var(--warm-gray); font-size: 11px; letter-spacing: 0.1em; }
+        .drop-zone {
+            border: 1px dashed rgba(30,23,18,0.2);
+            padding: 40px;
+            text-align: center;
+            cursor: none;
+            transition: border-color 0.3s ease, background 0.3s ease;
+        }
+        .drop-zone:hover { border-color: var(--gold); background: rgba(201,168,76,0.03); }
+    </style>
+</head>
+<body>
+    <div id="page-transition" class="page-transition" style="transform:translateY(0)"></div>
+
+    <div class="mobile-menu" id="mobile-menu">
+        <button id="close-menu" style="position:absolute;top:32px;right:32px;background:none;border:none;color:#FAF7F2;font-size:24px;cursor:none">✕</button>
+        <nav style="display:flex;flex-direction:column;align-items:center;gap:32px">
+            <a href="index.html" style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-style:italic;color:#FAF7F2;text-decoration:none">Home</a>
+            <a href="menu.html" style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-style:italic;color:#FAF7F2;text-decoration:none">Menu</a>
+            <a href="outlet.html" style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-style:italic;color:#FAF7F2;text-decoration:none">Outlets</a>
+            <a href="about.html" style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-style:italic;color:#FAF7F2;text-decoration:none">About</a>
+            <a href="career.html" style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-style:italic;color:var(--gold);text-decoration:none">Career</a>
+            <a href="contact.html" style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-style:italic;color:#FAF7F2;text-decoration:none">Contact</a>
+        </nav>
+    </div>
+
+    <nav class="glass-nav" style="position:fixed;width:100%;z-index:100;padding:24px 48px;display:flex;justify-content:space-between;align-items:center">
+        <a href="index.html" class="font-display" style="font-size:1.6rem;letter-spacing:0.15em;text-transform:uppercase;font-style:italic;text-decoration:none;color:var(--espresso)">Lumina.</a>
+        <div class="desktop-nav" style="display:flex;gap:40px;font-size:10px;font-weight:500;letter-spacing:0.2em;text-transform:uppercase">
+            <a href="index.html" class="hover-line" style="text-decoration:none;color:inherit">Home</a>
+            <a href="menu.html" class="hover-line" style="text-decoration:none;color:inherit">Menu</a>
+            <a href="outlet.html" class="hover-line" style="text-decoration:none;color:inherit">Outlets</a>
+            <a href="about.html" class="hover-line" style="text-decoration:none;color:inherit">About</a>
+            <a href="career.html" class="hover-line" style="color:var(--gold);text-decoration:none">Career</a>
+            <a href="contact.html" class="hover-line" style="text-decoration:none;color:inherit">Contact</a>
+        </div>
+        <button id="menu-btn" style="display:none;background:none;border:none;cursor:none;flex-direction:column;gap:5px;padding:8px" aria-label="Menu">
+            <span style="width:24px;height:1px;background:var(--espresso);display:block"></span>
+            <span style="width:16px;height:1px;background:var(--espresso);display:block"></span>
+        </button>
+    </nav>
+
+    <!-- Hero -->
+    <div style="height:55vh;min-height:400px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center">
+        <div class="parallax-bg" style="background-image:url('https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?auto=format&fit=crop&q=80&w=1800');"></div>
+        <div style="position:absolute;inset:0;background:rgba(10,7,5,0.65)"></div>
+        <div style="position:relative;z-index:2;text-align:center;color:white">
+            <p style="font-size:10px;letter-spacing:0.5em;text-transform:uppercase;color:var(--gold-light);margin-bottom:16px">Join Lumina</p>
+            <h1 class="font-display" style="font-size:clamp(3rem,8vw,6rem);font-style:italic;font-weight:300">Craft Your<br>Career</h1>
+        </div>
+    </div>
+
+    <!-- Intro -->
+    <section style="max-width:800px;margin:0 auto;padding:100px 60px;text-align:center">
+        <p class="reveal" style="font-size:10px;letter-spacing:0.4em;text-transform:uppercase;color:var(--gold);margin-bottom:20px">Why Lumina</p>
+        <h2 class="font-display reveal" style="font-size:clamp(2rem,4vw,3rem);font-style:italic;font-weight:300;margin-bottom:32px">We don't hire staff.<br>We welcome artisans.</h2>
+        <p class="reveal" style="font-size:13px;color:var(--warm-gray);line-height:2">At Café Lumina, every team member is a custodian of an experience. held to the same exacting standard as our food. We invest in people who invest in their craft.</p>
+    </section>
+
+    <!-- Benefits -->
+    <section style="background:var(--linen);padding:80px 60px">
+        <div style="max-width:1200px;margin:0 auto">
+            <p class="reveal" style="font-size:10px;letter-spacing:0.4em;text-transform:uppercase;color:var(--gold);margin-bottom:16px;text-align:center">What We Offer</p>
+            <h2 class="font-display reveal" style="font-size:2rem;font-style:italic;font-weight:300;text-align:center;margin-bottom:60px">The Lumina Advantage</h2>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px">
+                <div class="benefit-card reveal reveal-delay-1">
+                    <div style="font-size:24px;margin-bottom:16px">✦</div>
+                    <h3 style="font-size:13px;font-weight:500;margin-bottom:8px">European Training</h3>
+                    <p style="font-size:11px;color:var(--warm-gray);line-height:1.8">Annual exchange programmes with our partner restaurants in Paris and Lyon.</p>
+                </div>
+                <div class="benefit-card reveal reveal-delay-2">
+                    <div style="font-size:24px;margin-bottom:16px">◎</div>
+                    <h3 style="font-size:13px;font-weight:500;margin-bottom:8px">Competitive Pay</h3>
+                    <p style="font-size:11px;color:var(--warm-gray);line-height:1.8">Industry-leading salaries, performance bonuses, and service charge participation.</p>
+                </div>
+                <div class="benefit-card reveal reveal-delay-3">
+                    <div style="font-size:24px;margin-bottom:16px">◇</div>
+                    <h3 style="font-size:13px;font-weight:500;margin-bottom:8px">Meal Benefits</h3>
+                    <p style="font-size:11px;color:var(--warm-gray);line-height:1.8">Daily staff meals crafted by our kitchen, plus a monthly dining allowance for all outlets.</p>
+                </div>
+                <div class="benefit-card reveal reveal-delay-4">
+                    <div style="font-size:24px;margin-bottom:16px">⊕</div>
+                    <h3 style="font-size:13px;font-weight:500;margin-bottom:8px">Growth Path</h3>
+                    <p style="font-size:11px;color:var(--warm-gray);line-height:1.8">Clear career ladders with quarterly reviews and a mentorship programme for all roles.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Open Positions -->
+    <section style="max-width:900px;margin:0 auto;padding:100px 60px">
+        <p class="reveal" style="font-size:10px;letter-spacing:0.4em;text-transform:uppercase;color:var(--gold);margin-bottom:16px">Now Hiring</p>
+        <h2 class="font-display reveal" style="font-size:2rem;font-style:italic;font-weight:300;margin-bottom:48px">Open Positions</h2>
+
+        <div class="position-card reveal" onclick="scrollToForm()">
+            <div>
+                <h3 style="font-size:15px;font-weight:500;margin-bottom:4px">Head Barista</h3>
+                <p style="font-size:11px;color:var(--warm-gray)">Kuala Lumpur · Full Time · RM 4,500 – 6,000/mo</p>
+            </div>
+            <span style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;border:1px solid var(--gold);color:var(--gold);padding:6px 14px">Apply</span>
+        </div>
+        <div class="position-card reveal" onclick="scrollToForm()">
+            <div>
+                <h3 style="font-size:15px;font-weight:500;margin-bottom:4px">Commis Chef</h3>
+                <p style="font-size:11px;color:var(--warm-gray)">Penang · Full Time · RM 3,000 – 4,000/mo</p>
+            </div>
+            <span style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;border:1px solid var(--gold);color:var(--gold);padding:6px 14px">Apply</span>
+        </div>
+        <div class="position-card reveal" onclick="scrollToForm()">
+            <div>
+                <h3 style="font-size:15px;font-weight:500;margin-bottom:4px">Floor Manager</h3>
+                <p style="font-size:11px;color:var(--warm-gray)">Bangsar · Full Time · RM 5,000 – 7,000/mo</p>
+            </div>
+            <span style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;border:1px solid var(--gold);color:var(--gold);padding:6px 14px">Apply</span>
+        </div>
+        <div class="position-card reveal" onclick="scrollToForm()">
+            <div>
+                <h3 style="font-size:15px;font-weight:500;margin-bottom:4px">Pastry Chef de Partie</h3>
+                <p style="font-size:11px;color:var(--warm-gray)">Kuala Lumpur · Full Time · RM 4,000 – 5,500/mo</p>
+            </div>
+            <span style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;border:1px solid var(--gold);color:var(--gold);padding:6px 14px">Apply</span>
+        </div>
+    </section>
+
+    <!-- Application Form -->
+    <section id="apply-form" style="background:var(--espresso);padding:100px 60px">
+        <div style="max-width:700px;margin:0 auto">
+            <p class="reveal" style="font-size:10px;letter-spacing:0.4em;text-transform:uppercase;color:var(--gold);margin-bottom:16px">Applications</p>
+            <h2 class="font-display reveal" style="font-size:2.5rem;font-style:italic;font-weight:300;color:var(--cream);margin-bottom:48px">Apply Now</h2>
+
+            <div style="display:flex;flex-direction:column;gap:32px" id="apply-form-inner">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px" class="reveal">
+                    <div>
+                        <label style="font-size:9px;letter-spacing:0.3em;text-transform:uppercase;display:block;margin-bottom:8px;color:var(--warm-gray)">Full Name</label>
+                        <input type="text" id="field-name" class="form-field" placeholder="Your name" style="border-bottom-color:rgba(250,247,242,0.2);color:var(--cream)">
+                    </div>
+                    <div>
+                        <label style="font-size:9px;letter-spacing:0.3em;text-transform:uppercase;display:block;margin-bottom:8px;color:var(--warm-gray)">Phone Number</label>
+                        <input type="tel" id="field-phone" class="form-field" placeholder="+60 XX-XXX XXXX" style="border-bottom-color:rgba(250,247,242,0.2);color:var(--cream)">
+                    </div>
+                </div>
+                <div class="reveal">
+                    <label style="font-size:9px;letter-spacing:0.3em;text-transform:uppercase;display:block;margin-bottom:8px;color:var(--warm-gray)">Position Applied</label>
+                    <select id="field-position" class="form-field" style="border-bottom-color:rgba(250,247,242,0.2);color:var(--cream);background:transparent">
+                        <option value="" style="color:#382E27">Select a position</option>
+                        <option style="color:#382E27">Head Barista</option>
+                        <option style="color:#382E27">Commis Chef</option>
+                        <option style="color:#382E27">Floor Manager</option>
+                        <option style="color:#382E27">Pastry Chef de Partie</option>
+                        <option style="color:#382E27">Open Application</option>
+                    </select>
+                </div>
+                <div class="reveal">
+                    <label style="font-size:9px;letter-spacing:0.3em;text-transform:uppercase;display:block;margin-bottom:8px;color:var(--warm-gray)">Why Lumina?</label>
+                    <textarea id="field-message" rows="4" class="form-field" placeholder="Tell us your story and what drives your craft..." style="border-bottom-color:rgba(250,247,242,0.2);color:var(--cream)"></textarea>
+                </div>
+                <div class="reveal" style="background:rgba(250,247,242,0.04);border:1px solid rgba(250,247,242,0.08);padding:20px 24px">
+                    <p style="font-size:11px;color:var(--warm-gray);line-height:1.8">◎ <strong style="color:var(--cream)">CV / Portfolio</strong> — Prepare your CV file. After clicking the button below, you can send it directly via WhatsApp.</p>
+                </div>
+                <button type="button" id="wa-apply-btn" class="reveal" style="width:100%;text-align:center;display:flex;align-items:center;justify-content:center;gap:10px;background:#25D366;border:none;color:#fff;padding:18px 32px;font-family:'Jost',sans-serif;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;cursor:pointer;transition:background 0.3s ease" onmouseover="this.style.background='#1ebe5d'" onmouseout="this.style.background='#25D366'">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="white">
+                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+                        <path d="M12.004 2C6.477 2 2 6.477 2 12.004c0 1.77.463 3.431 1.27 4.877L2 22l5.233-1.246A9.953 9.953 0 0012.004 22C17.527 22 22 17.523 22 12.004 22 6.477 17.527 2 12.004 2zm0 18.189a8.172 8.172 0 01-4.162-1.138l-.298-.177-3.107.74.766-3.023-.194-.31A8.187 8.187 0 013.818 12c0-4.513 3.673-8.186 8.186-8.186 4.512 0 8.185 3.673 8.185 8.186 0 4.513-3.673 8.189-8.185 8.189z"/>
+                    </svg>
+                    Submit Application via WhatsApp
+                </button>
+                <div id="wa-error" style="display:none;text-align:center;color:#e57373;font-size:11px;letter-spacing:0.1em">
+                    Sila isi nama dan cerita anda sebelum meneruskan.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer style="background:var(--espresso);padding:40px 60px;text-align:center;border-top:1px solid rgba(255,255,255,0.05)">
+        <p style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--warm-gray)">&copy; 2026 Café Lumina · KL · Bangsar · Penang</p>
+    </footer>
+
+    <style>
+        @media (max-width:1024px) {
+            .desktop-nav { display: none !important; }
+            #menu-btn { display: flex !important; }
+            nav { padding: 20px 24px !important; }
+            section { padding-left: 24px !important; padding-right: 24px !important; }
+            div[style*="grid-template-columns:repeat(4"] { grid-template-columns: 1fr 1fr !important; }
+            div[style*="grid-template-columns:1fr 1fr"] { grid-template-columns: 1fr !important; }
+        }
+    </style>
+
+    <script src="global.js"></script>
+    <script>
+        const WA_NUMBER = '601114459620'; // tukar kepada nombor WhatsApp sebenar
+
+        function scrollToForm() {
+            document.getElementById('apply-form').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        document.getElementById('wa-apply-btn')?.addEventListener('click', function() {
+            const name     = document.getElementById('field-name')?.value.trim();
+            const phone    = document.getElementById('field-phone')?.value.trim();
+            const position = document.getElementById('field-position')?.value;
+            const message  = document.getElementById('field-message')?.value.trim();
+            const errEl    = document.getElementById('wa-error');
+
+            if (!name || !message) {
+                errEl.style.display = 'block';
+                return;
+            }
+            errEl.style.display = 'none';
+
+            const pos     = position ? `Position: ${position}` : 'Position: Open Application';
+            const ph      = phone    ? `\nPhone: ${phone}`      : '';
+            const waText  = `Hi Café Lumina! 
+I would like to apply for a position.\n\nName: ${name}${ph}\n${pos}\n\n${message}\n\n(CV will be included in this chat)`;
+            const waURL   = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(waText)}`;
+            window.open(waURL, '_blank');
+        });
+    </script>
+</body>
+</html>

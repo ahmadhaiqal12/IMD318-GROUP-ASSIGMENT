@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu | Café Lumina</title>
+    <link rel="stylesheet" href="global.css">
+    <style>
+        .page-hero {
+            height: 55vh; min-height: 400px;
+            position: relative; overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .page-hero-bg {
+            position: absolute; inset: -10%;
+            background: url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&q=80&w=1800') center/cover;
+        }
+        .page-hero-overlay { position: absolute; inset: 0; background: rgba(10,7,5,0.6); }
+        .page-hero-content { position: relative; z-index: 2; text-align: center; color: white; }
+
+        /* Filter tabs */
+        .filter-tab {
+            font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase;
+            padding: 10px 24px; border: 1px solid rgba(30,23,18,0.15);
+            background: transparent; cursor: none;
+            transition: all 0.3s ease; color: var(--warm-gray);
+        }
+        .filter-tab.active, .filter-tab:hover {
+            background: var(--espresso); color: var(--cream); border-color: var(--espresso);
+        }
+
+        /* Menu item */
+        .menu-item {
+            display: flex; align-items: baseline; justify-content: space-between;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(30,23,18,0.06);
+            position: relative; overflow: hidden;
+            transition: padding-left 0.3s ease;
+        }
+        .menu-item::before {
+            content: '';
+            position: absolute; left: 0; top: 0;
+            width: 2px; height: 0;
+            background: var(--gold);
+            transition: height 0.3s ease;
+        }
+        .menu-item:hover { padding-left: 16px; }
+        .menu-item:hover::before { height: 100%; }
+
+        .menu-category {
+            display: none;
+        }
+        .menu-category.active { display: block; }
+
+        .badge {
+            font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase;
+            padding: 3px 8px; border: 1px solid var(--gold);
+            color: var(--gold); margin-left: 10px;
+        }
+
+        /* === MENU ITEM CLICKABLE === */
+        .menu-item { cursor: none; }
+        .menu-item:hover .item-name { color: var(--gold); }
+        .item-name { transition: color 0.3s ease; }
+        .menu-item-click-hint {
+            font-size: 8px; letter-spacing: 0.25em; text-transform: uppercase;
+            color: var(--gold); opacity: 0; margin-top: 6px;
+            transition: opacity 0.3s ease;
+        }
+        .menu-item:hover .menu-item-click-hint { opacity: 1; }
+
+        /* === DISH MODAL — FULL SPLIT PANEL === */
+        .dish-modal {
+            position: fixed; inset: 0; z-index: 500;
+            display: flex; align-items: stretch;
+            opacity: 0; pointer-events: none;
+            transition: opacity 0.5s cubic-bezier(0.16,1,0.3,1);
+        }
+        .dish-modal.open { opacity: 1; pointer-events: all; }
+
+        .modal-backdrop {
+            position: absolute; inset: 0;
+            background: rgba(10,7,5,0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        /* Card sits centred, leaves a gap around it */
+        .modal-card {
+            position: relative; z-index: 1;
+            margin: auto;
+            background: var(--cream);
+            width: min(92vw, 1060px);
+            height: min(88vh, 680px);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            overflow: hidden;
+            transform: translateY(56px) scale(0.96);
+            transition: transform 0.55s cubic-bezier(0.16,1,0.3,1);
+            box-shadow: 0 40px 120px rgba(10,7,5,0.5);
+        }
+        .dish-modal.open .modal-card { transform: translateY(0) scale(1); }
+
+        /* ── LEFT: photo pane ── */
+        .modal-img-pane {
+            position: relative; overflow: hidden;
+        }
+        .modal-img-pane img {
+            position: absolute; inset: 0;
+            width: 100%; height: 100%; object-fit: cover;
+            transform: scale(1.06);
+            transition: transform 0.7s cubic-bezier(0.16,1,0.3,1);
+        }
+        .dish-modal.open .modal-img-pane img { transform: scale(1); }
+
+        /* Dark gradient at bottom of photo for readability */
+        .modal-img-pane::after {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(160deg, rgba(10,7,5,0.08) 0%, rgba(10,7,5,0.55) 100%);
+        }
+
+        /* Price stamp on photo */
+        .modal-price-stamp {
+            position: absolute; bottom: 32px; left: 32px; z-index: 2;
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic; font-size: 2.2rem; font-weight: 300;
+            color: #fff;
+            line-height: 1;
+        }
+        .modal-price-stamp small {
+            display: block;
+            font-family: 'Jost', sans-serif;
+            font-size: 9px; font-style: normal;
+            letter-spacing: 0.35em; text-transform: uppercase;
+            color: var(--gold-light); margin-bottom: 6px;
+        }
+
+        /* ── RIGHT: info pane ── */
+        .modal-info-pane {
+            display: flex; flex-direction: column;
+            overflow-y: auto;
+            background: var(--cream);
+            padding: 52px 52px 40px;
+            position: relative;
+        }
+
+        /* Scrollable inner — only the ingredient section scrolls if needed */
+        .modal-info-pane::-webkit-scrollbar { width: 3px; }
+        .modal-info-pane::-webkit-scrollbar-thumb { background: var(--gold); }
+
+        .modal-close {
+            position: absolute; top: 24px; right: 24px;
+            width: 38px; height: 38px;
+            background: var(--espresso); border: none;
+            color: var(--cream); font-size: 13px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: none; z-index: 10;
+            transition: background 0.3s ease, transform 0.3s ease;
+        }
+        .modal-close:hover { background: var(--gold); transform: rotate(90deg); }
+
+        .modal-eyebrow {
+            font-size: 9px; letter-spacing: 0.45em; text-transform: uppercase;
+            color: var(--gold); margin-bottom: 14px;
+        }
+        .modal-dish-name {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(1.8rem, 3vw, 2.4rem);
+            font-style: italic; font-weight: 300; line-height: 1.1;
+            color: var(--espresso); margin-bottom: 20px;
+        }
+        .modal-divider {
+            width: 48px; height: 1px;
+            background: linear-gradient(90deg, var(--gold), transparent);
+            margin-bottom: 20px;
+        }
+        .modal-desc {
+            font-size: 12px; line-height: 1.95;
+            color: var(--warm-gray); margin-bottom: 28px;
+        }
+
+        /* Ingredients label */
+        .modal-ing-label {
+            font-size: 9px; letter-spacing: 0.35em; text-transform: uppercase;
+            color: var(--espresso); margin-bottom: 14px;
+        }
+
+        /* Two-column pill grid */
+        .ingredient-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px 16px;
+            margin-bottom: 28px;
+        }
+        .ingredient-pill {
+            display: flex; align-items: center; gap: 10px;
+            font-size: 11px; color: var(--espresso);
+            padding: 9px 12px;
+            background: var(--linen);
+            border-left: 2px solid var(--gold);
+        }
+
+        /* Tags row */
+        .modal-tags-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; }
+        .modal-tag {
+            font-size: 8px; letter-spacing: 0.3em; text-transform: uppercase;
+            padding: 5px 12px; border: 1px solid rgba(201,168,76,0.45);
+            color: var(--gold);
+        }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 720px) {
+            .modal-card {
+                grid-template-columns: 1fr;
+                grid-template-rows: 240px 1fr;
+                width: 100vw; height: 100dvh;
+                margin: 0;
+            }
+            .modal-info-pane { padding: 36px 28px 28px; }
+            .modal-price-stamp { bottom: 20px; left: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="page-transition" class="page-transition" style="transform:translateY(0)"></div>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobile-menu">
+        <button id="close-menu" style="position:absolute;top:32px;right:32px;background:none;border:none;color:#FAF7F2;font-size:24px;cursor:none">✕</button>
+        <nav style="display:flex;flex-direction:column;align-items:center;gap:32px">
+            <a href="index.html" style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-style:italic;color:#FAF7F2;text-decoration:none">Home</a>
+            <a href="menu.html" style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-style:italic;color:var(--gold);text-decoration:none">Menu</a>
+            <a href="outlet.html" style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-style:italic;color:#FAF7F2;text-decoration:none">Outlets</a>
+            <a href="about.html" style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-style:italic;color:#FAF7F2;text-decoration:none">About</a>
+            <a href="career.html" style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-style:italic;color:#FAF7F2;text-decoration:none">Career</a>
+            <a href="contact.html" style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-style:italic;color:#FAF7F2;text-decoration:none">Contact</a>
+        </nav>
+    </div>
+
+    <nav class="glass-nav" style="position:fixed;width:100%;z-index:100;padding:24px 48px;display:flex;justify-content:space-between;align-items:center">
+        <a href="index.html" class="font-display" style="font-size:1.6rem;letter-spacing:0.15em;text-transform:uppercase;font-style:italic;text-decoration:none;color:var(--espresso)">Lumina.</a>
+        <div class="desktop-nav" style="display:flex;gap:40px;font-size:10px;font-weight:500;letter-spacing:0.2em;text-transform:uppercase">
+            <a href="index.html" class="hover-line" style="text-decoration:none;color:inherit">Home</a>
+            <a href="menu.html" class="hover-line" style="color:var(--gold);text-decoration:none">Menu</a>
+            <a href="outlet.html" class="hover-line" style="text-decoration:none;color:inherit">Outlets</a>
+            <a href="about.html" class="hover-line" style="text-decoration:none;color:inherit">About</a>
+            <a href="career.html" class="hover-line" style="text-decoration:none;color:inherit">Career</a>
+            <a href="contact.html" class="hover-line" style="text-decoration:none;color:inherit">Contact</a>
+        </div>
+        <button id="menu-btn" style="display:none;background:none;border:none;cursor:none;flex-direction:column;gap:5px;padding:8px" aria-label="Menu">
+            <span style="width:24px;height:1px;background:var(--espresso);display:block"></span>
+            <span style="width:16px;height:1px;background:var(--espresso);display:block"></span>
+        </button>
+    </nav>
+
+    <!-- Page Hero -->
+    <div class="page-hero">
+        <div class="page-hero-bg parallax-bg"></div>
+        <div class="page-hero-overlay"></div>
+        <div class="page-hero-content">
+            <p style="font-size:10px;letter-spacing:0.5em;text-transform:uppercase;color:var(--gold-light);margin-bottom:16px">The Lumina Kitchen</p>
+            <h1 class="font-display" style="font-size:clamp(3rem,8vw,6rem);font-style:italic;font-weight:300;color:white">Culinary Selection</h1>
+        </div>
+    </div>
+
+    <!-- Menu Content -->
+    <main style="max-width:1000px;margin:0 auto;padding:80px 48px 120px">
+        <div class="reveal" style="text-align:center;margin-bottom:60px">
+            <p style="font-size:13px;color:var(--warm-gray);line-height:1.9;max-width:600px;margin:0 auto">A curated selection celebrating seasonal ingredients, classical technique, and the soul of modern gastronomy.</p>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="reveal" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:60px;justify-content:center">
+            <button class="filter-tab active" data-cat="all">All</button>
+            <button class="filter-tab" data-cat="starters">Starters</button>
+            <button class="filter-tab" data-cat="mains">Mains</button>
+            <button class="filter-tab" data-cat="desserts">Desserts</button>
+            <button class="filter-tab" data-cat="beverages">Beverages</button>
+        </div>
+
+        <!-- Starters -->
+        <div class="menu-category active reveal" data-category="starters">
+            <h2 class="font-display" style="font-size:1.8rem;font-style:italic;margin-bottom:8px">Starters</h2>
+            <div class="gold-line" style="margin:0 0 32px"></div>
+            
+            <div class="menu-item" onclick="openDish(this)"
+                data-name="Truffle Mushroom Velouté"
+                data-price="RM 28"
+                data-category="Starters"
+                data-desc="A silky, aromatic velouté built on a rich wild mushroom base, finished with a generous drizzle of black truffle oil. Elegant and warming — the perfect opening to a Lumina evening."
+                data-img="Truffle Mushroom Velouté.png"
+                data-ingredients="Wild Porcini Mushrooms|Cremini Mushrooms|Black Truffle Oil|Crème Fraîche|Shallots|Vegetable Stock|Fresh Thyme|Chive|Sea Salt|White Pepper"
+                data-tags="">
+                <div>
+                    <span class="item-name" style="font-size:14px;font-weight:500">Truffle Mushroom Velouté</span>
+                    <p style="font-size:11px;color:var(--warm-gray);margin-top:4px">Wild mushrooms, black truffle oil, crème fraîche, chive</p>
+                    <p class="menu-item-click-hint">View details ↗</p>
+                </div>
+                <span class="font-display" style="font-style:italic;font-size:1.1rem;white-space:nowrap;margin-left:24px">RM 28</span>
+            </div>
+            <div class="menu-item" onclick="openDish(this)"
+                data-name="Smoked Salmon Carpaccio"
+                data-price="RM 35"
+                data-category="Starters"
+                data-desc="Our house-cured gravlax, sliced paper-thin and adorned with delicate citrus gel pearls, ribbons of fresh cucumber, and a finishing drizzle of fragrant dill oil. A dish as beautiful as it is precise."
+                data-img="Smoked Salmon Carpaccio.jpg"
+                data-ingredients="House-Cured Gravlax|Citrus Gel|Cucumber Ribbon|Dill Oil|Capers|Lemon Zest|Crème Fraîche|Pink Peppercorn|Micro Herbs|Rye Crostini"
+                data-tags="Chef's Pick">
+                <div>
+                    <span class="item-name" style="font-size:14px;font-weight:500">Smoked Salmon Carpaccio</span><span class="badge">Chef's Pick</span>
+                    <p style="font-size:11px;color:var(--warm-gray);margin-top:4px">Gravlax, citrus gel, cucumber ribbon, dill oil, capers</p>
+                    <p class="menu-item-click-hint">View details ↗</p>
+                </div>
+                <span class="font-display" style="font-style:italic;font-size:1.1rem;white-space:nowrap;margin-left:24px">RM 35</span>
+            </div>
+           <div class="menu-item" onclick="openDish(this)"
+    data-name="Seared Scallops"
+    data-price="RM 52"
+    data-category="Starters"
+    data-desc="Perfectly seared Hokkaido scallops served atop a silky cauliflower purée, finished with herb butter, crispy pancetta, and a drizzle of lemon beurre blanc for a refined start to your dining experience."
+    data-img="Seared Scallops.jpg"
+    data-ingredients="Hokkaido Scallops|Cauliflower Purée|Herb Butter|Crispy Pancetta|Lemon Beurre Blanc|Micro Herbs|Lemon Zest|Sea Salt|Black Pepper"
+    data-tags="Chef's Choice">
+    <div>
+        <span class="item-name" style="font-size:14px;font-weight:500">Seared Scallops</span>
+        <span class="badge">Chef's Choice</span>
+        <p style="font-size:11px;color:var(--warm-gray);margin-top:4px">
+            Hokkaido scallops, cauliflower purée, herb butter, and lemon beurre blanc.
+        </p>
+        <p class="menu-item-click-hint">View details ↗</p>
+    </div>
+    <span class="font-display" style="font-style:italic;font-size:1.1rem;white-space:nowrap;margin-left:24px">
+        RM 52
+    </span>
+</div>
+            <div class="menu-item" onclick="openDish(this)"
+                data-name="Burrata & Heirloom Tomato"
+                data-price="RM 42"
+                data-category="Starters"
+                data-desc="Fresh, pillowy burrata imported from Puglia, set atop slow-roasted heirloom tomatoes of varying colours. Finished with fragrant basil oil and a few drops of aged balsamic — simplicity at its most refined."
+                data-img="Burrata & Heirloom Tomato.webp"
+                data-ingredients="Fresh Burrata|Heirloom Tomatoes|Basil Oil|Aged Balsamic|Fleur de Sel|Cracked Black Pepper|Extra Virgin Olive Oil|Fresh Basil|Toasted Pine Nuts|Focaccia Crostini"
+                data-tags="Vegetarian">
+                <div>
+                    <span class="item-name" style="font-size:14px;font-weight:500">Burrata & Heirloom Tomato</span>
+                    <p style="font-size:11px;color:var(--warm-gray);margin-top:4px">Fresh burrata, slow-roasted tomato, basil oil, aged balsamic</p>
+                    <p class="menu-item-click-hint">View details ↗</p>
+                </div>
+                <span class="font-display" style="font-style:italic;font-size:1.1rem;white-space:nowrap;margin-left:24px">RM 42</span>
+            </div>
+        </div>
+
+        <!-- Mains -->
+        <div class="menu-category active reveal" data-category="mains" style="margin-top:60px">
+            <h2 class="font-display" style="font-size:1.8rem;font-style:italic;margin-bottom:8px">Mains</h2>
+            <div class="gold-line" style="margin:0 0 32px"></div>
+
+            <div class="menu-item" onclick="openDish(this)"
+                data-name="Wagyu Beef Tenderloin"
+                data-price="RM 120"
+                data-category="Mains"
+                data-desc="Our crown jewel. MS5+ Wagyu tenderloin, seared to your preference and rested to perfection. Served with a velvety truffle demi-glace, slow-confit shallots, and crisp haricots verts — an unmistakably Lumina plate."
+                data-img="Wagyu Beef Tenderloin.webp"
+                data-ingredients="MS5+ Wagyu Tenderloin|Black Truffle Demi-Glace|Confit Shallots|Haricots Verts|Pomme Purée|Roasted Garlic|Thyme Butter|Maldon Sea Salt|Cracked Black Pepper|Micro Watercress"
+                data-tags="Signature">
+                <div>
+                    <span class="item-name" style="font-size:14px;font-weight:500">Wagyu Beef Tenderloin</span><span class="badge">Signature</span>
+                    <p style="font-size:11px;color:var(--warm-gray);margin-top:4px">MS5+ Wagyu, truffle demi-glace, confit shallots, haricots verts</p>
+                    <p class="menu-item-click-hint">View details ↗</p>
+                </div>
+                <span class="font-display" style="font-style:italic;font-size:1.1rem;white-space:nowrap;margin-left:24px">RM 120</span>
+            </div>
+            <div class="menu-item" onclick="openDish(this)"
+                data-name="Pan-Seared Sea Bass"
+                data-price="RM 65"
+                data-category="Mains"
+                data-desc="Line-caught sea bass, skin crisped in clarified butter, set atop a pool of aromatic saffron beurre blanc. Accompanied by slow-confit fennel and sea samphire for a dish that speaks to the coast."
+                data-img="Pan-Seared Sea Bass.jpg"
+                data-ingredients="Line-Caught Sea Bass|Saffron Beurre Blanc|Fennel Confit|Sea Samphire|Clarified Butter|White Wine|Shallots|Lemon|Fresh Dill|Cracked White Pepper"
+                data-tags="">
+                <div>
+                    <span class="item-name" style="font-size:14px;font-weight:500">Pan-Seared Sea Bass</span>
+                    <p style="font-size:11px;color:var(--warm-gray);margin-top:4px">Seabass fillet, saffron beurre blanc, fennel confit, samphire</p>
+                    <p class="menu-item-click-hint">View details ↗</p>
+                </div>
+                <span class="font-display" style="font-style:italic;font-size:1.1rem;white-space:nowrap;margin-left:24px">RM 65</span>
+            </div>
+            <div class="menu-item" onclick="openDish(this)"
+                data-name="Duck Confit"
+                data-price="RM 85"
+                data-category="Mains"
+                data-desc="A 48-hour slow-confit duck leg — rendered tender to the bone, skin lacquered to a golden crisp. Served with earthy French lentils, a dark cherry reduction, and a crown of peppery microgreens."
+                data-img="Duck Confit.webp"
+                data-ingredients="48hr Confit Duck Leg|Lentil du Puy|Cherry Jus|Duck Fat|Garlic Cloves|Bay Leaves|Fresh Thyme|Microgreens|Dijon Mustard|Fleur de Sel"
+                data-tags="">
+                <div>
+                    <span class="item-name" style="font-size:14px;font-weight:500">Duck Confit</span>
+                    <p style="font-size:11px;color:var(--warm-gray);margin-top:4px">48hr confit duck leg, lentil du Puy, cherry jus, microgreens</p>
+                    <p class="menu-item-click-hint">View details ↗</p>
+                </div>
+                <span class="font-display" style="font-style:italic;font-size:1.1rem;white-space:nowrap;margin-left:24px">RM 85</span>
+            </div>
+            <div class="menu-item" onclick="openDish(this)"
+                data-name="Wild Mushroom Risotto"
+                data-price="RM 55"
+                data-category="Mains"
+                data-desc="Carnaroli rice cooked in stages to a perfect all'onda wave — finished with aged Parmesan and a knob of cold butter. Crowned with fresh porcini, shiitake, and a generous shaving of fresh black truffle."
+                data-img="Wild Mushroom Risotto.jpg"
+                data-ingredients="Carnaroli Rice|Fresh Porcini|Shiitake Mushrooms|Aged Parmigiano-Reggiano|Black Truffle Shavings|Dry White Wine|Vegetable Stock|Shallots|Unsalted Butter|Fresh Chive"
+                data-tags="Vegetarian">
+                <div>
+                    <span class="item-name" style="font-size:14px;font-weight:500">Wild Mushroom Risotto</span><span class="badge">Vegetarian</span>
+                    <p style="font-size:11px;color:var(--warm-gray);margin-top:4px">Carnaroli rice, porcini, shiitake, Parmesan, truffle shavings</p>
+                    <p class="menu-item-click-hint">View details ↗</p>
+                </div>
+                <span class="font-display" style="font-style:italic;font-size:1.1rem;white-space:nowrap;margin-left:24px">RM 55</span>
+            </div>
+        </div>
+
+        <!-- Desserts -->
+        <div class="menu-category active reveal" data-category="desserts" style="margin-top:60px">
+            <h2 class="font-display" style="font-size:1.8rem;font-style:italic;margin-bottom:8px">Desserts</h2>
+            <div class="gold-line" style="margin:0 0 32px"></div>
+
+            <div class="menu-item" onclick="openDish(this)"
+                data-name="Crème Brûlée Lumina"
+                data-price="RM 22"
+                data-category="Desserts"
+                data-desc="Our most requested dessert — a deep, ivory custard set with double cream and steeped overnight with two whole Madagascar vanilla pods. Finished tableside with a thin veil of sugar, torched to a brittle amber crust."
+                data-img="Crème Brûlée Lumina.webp"
+                data-ingredients="Madagascar Vanilla Pods|Double Cream|Egg Yolks|Caster Sugar|Tahitian Vanilla Extract|Demerara Sugar (crust)|Sea Salt|Gold Leaf (garnish)"
+                data-tags="Classic">
+                <div>
+                    <span class="item-name" style="font-size:14px;font-weight:500">Crème Brûlée Lumina</span><span class="badge">Classic</span>
+                    <p style="font-size:11px;color:var(--warm-gray);margin-top:4px">Madagascar vanilla, tahitian custard, caramelised crust</p>
+                    <p class="menu-item-click-hint">View details ↗</p>
+                </div>
+                <span class="font-display" style="font-style:italic;font-size:1.1rem;white-space:nowrap;margin-left:24px">RM 22</span>
+            </div>
+            <div class="menu-item" onclick="openDish(this)"
+                data-name="Valrhona Chocolate Fondant"
+                data-price="RM 28"
+                data-category="Desserts"
+                data-desc="A warm, deeply fudgy fondant made with 70% Valrhona dark chocolate — the exterior set, the interior still flowing. Cut open at the table to reveal a salted caramel core. Served with a quenelle of house vanilla bean ice cream."
+                data-img="Valrhona Chocolate Fondant.webp"
+                data-ingredients="70% Valrhona Dark Chocolate|Salted Caramel Core|Unsalted Butter|Eggs|Caster Sugar|Plain Flour|Fleur de Sel|Vanilla Bean Ice Cream|Cocoa Dusting|Gold Flake"
+                data-tags="">
+                <div>
+                    <span class="item-name" style="font-size:14px;font-weight:500">Valrhona Chocolate Fondant</span>
+                    <p style="font-size:11px;color:var(--warm-gray);margin-top:4px">70% dark chocolate, salted caramel core, vanilla bean ice cream</p>
+                    <p class="menu-item-click-hint">View details ↗</p>
+                </div>
+                <span class="font-display" style="font-style:italic;font-size:1.1rem;white-space:nowrap;margin-left:24px">RM 28</span>
+            </div>
+            <div class="menu-item" onclick="openDish(this)"
+    data-name="Berry Chantilly Éclair"
+    data-price="RM 27"
+    data-category="Desserts"
+    data-desc="A delicate French éclair filled with light vanilla Chantilly cream and fresh mixed berries. Finished with a white chocolate glaze, freeze-dried raspberry dust, and edible flowers for an elegant presentation."
+    data-img="Berry Chantilly Éclair.avif"
+    data-ingredients="Choux Pastry|Vanilla Chantilly Cream|Fresh Strawberries|Fresh Blueberries|Fresh Raspberries|White Chocolate Glaze|Freeze-Dried Raspberry Powder|Edible Flowers"
+    data-tags="Signature">
+    <div>
+        <span class="item-name" style="font-size:14px;font-weight:500">Berry Chantilly Éclair</span>
+        <span class="badge">Signature</span>
+        <p style="font-size:11px;color:var(--warm-gray);margin-top:4px">
+            French éclair with vanilla Chantilly cream, fresh berries, and white chocolate glaze.
+        </p>
+        <p class="menu-item-click-hint">View details ↗</p>
+    </div>
+    <span class="font-display" style="font-style:italic;font-size:1.1rem;white-space:nowrap;margin-left:24px">
+        RM 27
+    </span>
+</div>
+            <div class="menu-item" onclick="openDish(this)"
+                data-name="Mille-Feuille"
+                data-price="RM 32"
+                data-category="Desserts"
+                data-desc="Three layers of gossamer-thin caramelised puff pastry interleaved with silky vanilla mousseline cream, assembled to order and finished with a seasonal berry compote. Classical French pâtisserie at its most exacting."
+                data-img="Mille-Feuille.webp"
+                data-ingredients="Caramelised Puff Pastry|Vanilla Mousseline|Seasonal Berry Compote|Icing Sugar|Pastry Cream|Fresh Strawberries|Raspberry Coulis|Crème Pâtissière|Butter|Vanilla Pod"
+                data-tags="">
+                <div>
+                    <span class="item-name" style="font-size:14px;font-weight:500">Mille-Feuille</span>
+                    <p style="font-size:11px;color:var(--warm-gray);margin-top:4px">Caramelised puff pastry, vanilla mousseline, seasonal berry compote</p>
+                    <p class="menu-item-click-hint">View details ↗</p>
+                </div>
+                <span class="font-display" style="font-style:italic;font-size:1.1rem;white-space:nowrap;margin-left:24px">RM 32</span>
+            </div>
+        </div>
+
+        <!-- Beverages -->
+        <div class="menu-category active reveal" data-category="beverages" style="margin-top:60px">
+            <h2 class="font-display" style="font-size:1.8rem;font-style:italic;margin-bottom:8px">Beverages</h2>
+            <div class="gold-line" style="margin:0 0 32px"></div>
+
+            <div class="menu-item" onclick="openDish(this)"
+                data-name="Signature Lumina Latte"
+                data-price="RM 15"
+                data-category="Beverages"
+                data-desc="Our house latte — brewed with single-origin Ethiopia Yirgacheffe beans, known for their bright jasmine and citrus notes. Steamed to order with locally-sourced oat milk and finished with a delicate dusting of house gold dust."
+                data-img="Latte.webp"
+                data-ingredients="Ethiopia Yirgacheffe Beans|Oat Milk|House Gold Dust|Filtered Water|Sea Salt Pinch"
+                data-tags="">
+                <div>
+                    <span class="item-name" style="font-size:14px;font-weight:500">Signature Lumina Latte</span>
+                    <p style="font-size:11px;color:var(--warm-gray);margin-top:4px">Single-origin Ethiopia Yirgacheffe, oat milk, house gold dust</p>
+                    <p class="menu-item-click-hint">View details ↗</p>
+                </div>
+                <span class="font-display" style="font-style:italic;font-size:1.1rem;white-space:nowrap;margin-left:24px">RM 15</span>
+            </div>
+            <div class="menu-item" onclick="openDish(this)"
+                data-name="Artisanal Tea Selection"
+                data-price="RM 18"
+                data-category="Beverages"
+                data-desc="A rotating curation of single-estate teas sourced from the world's finest growing regions. Each cup is brewed at the precise temperature its leaves demand. Ask your server for today's featured estate and tasting notes."
+                data-img="Artisanal Tea Selection.avif"
+                data-ingredients="Darjeeling First Flush|Yunnan Golden Tips|Cameron Highlands FTGFOP1|Filtered Spring Water|Honey (on request)|Fresh Lemon (on request)"
+                data-tags="">
+                <div>
+                    <span class="item-name" style="font-size:14px;font-weight:500">Artisanal Tea Selection</span>
+                    <p style="font-size:11px;color:var(--warm-gray);margin-top:4px">Curated from Darjeeling, Yunnan, and Cameron Highlands estates</p>
+                    <p class="menu-item-click-hint">View details ↗</p>
+                </div>
+                <span class="font-display" style="font-style:italic;font-size:1.1rem;white-space:nowrap;margin-left:24px">RM 18</span>
+            </div>
+            <div class="menu-item" onclick="openDish(this)"
+                data-name="Cold Brew Prestige"
+                data-price="RM 20"
+                data-category="Beverages"
+                data-desc="A 24-hour cold extraction using our signature espresso blend — never rushed, never heated. Smooth, low-acid, and intensely flavoured. Presented over a hand-carved Himalayan ice sphere that melts slowly to reveal more depth as you drink."
+                data-img="Cold Brew.jpg"
+                data-ingredients="Lumina Espresso Blend|Filtered Cold Water|Himalayan Ice Sphere|24-Hour Steep"
+                data-tags="">
+                <div>
+                    <span class="item-name" style="font-size:14px;font-weight:500">Cold Brew Prestige</span>
+                    <p style="font-size:11px;color:var(--warm-gray);margin-top:4px">24-hour cold extraction, served over Himalayan ice sphere</p>
+                    <p class="menu-item-click-hint">View details ↗</p>
+                </div>
+                <span class="font-display" style="font-style:italic;font-size:1.1rem;white-space:nowrap;margin-left:24px">RM 20</span>
+            </div>
+            <div class="menu-item" onclick="openDish(this)"
+                data-name="Elderflower Citrus Spritz"
+                data-price="RM 22"
+                data-category="Beverages"
+                data-desc="A non-alcoholic spritz of uncommon elegance. Our house elderflower cordial — steeped for 48 hours — meets fresh yuzu juice and house-made sparkling water, producing a drink that rivals any champagne in ceremony."
+                data-img="Elderflower Citrus Sprit.webp"
+                data-ingredients="Homemade Elderflower Cordial|Fresh Yuzu Juice|Sparkling Spring Water|Lemon Zest|Edible Flower Garnish|Ice"
+                data-tags="N/A">
+                <div>
+                    <span class="item-name" style="font-size:14px;font-weight:500">Elderflower Citrus Spritz</span><span class="badge">N/A</span>
+                    <p style="font-size:11px;color:var(--warm-gray);margin-top:4px">Homemade elderflower cordial, yuzu, prosecco-style sparkling water</p>
+                    <p class="menu-item-click-hint">View details ↗</p>
+                </div>
+                <span class="font-display" style="font-style:italic;font-size:1.1rem;white-space:nowrap;margin-left:24px">RM 22</span>
+            </div>
+            <div class="menu-item" onclick="openDish(this)"
+    data-name="Lychee Rose Elixir"
+    data-price="RM 24"
+    data-category="Beverages"
+    data-desc="A delicate blend of fresh lychee, fragrant rose syrup, and sparkling mineral water, finished with a hint of citrus for a refreshing and elegant experience."
+    data-img="Lychee Rose Elixir.jpg"
+    data-ingredients="Fresh Lychee|Rose Syrup|Sparkling Mineral Water|Fresh Lime Juice|Rose Petals|Ice"
+    data-tags="Signature">
+    <div>
+        <span class="item-name" style="font-size:14px;font-weight:500">Lychee Rose Elixir</span><span class="badge">Signature</span>
+        <p style="font-size:11px;color:var(--warm-gray);margin-top:4px">
+            Fresh lychee, rose syrup, sparkling mineral water, and a touch of lime.
+        </p>
+        <p class="menu-item-click-hint">View details ↗</p>
+    </div>
+    <span class="font-display" style="font-style:italic;font-size:1.1rem;white-space:nowrap;margin-left:24px">RM 24</span>
+</div>
+           <div class="menu-item" onclick="openDish(this)"
+    data-name="Signature Still Water"
+    data-price="RM 4"
+    data-category="Beverages"
+    data-desc="Our signature still water, served crisp and chilled to complement every course with understated elegance."
+    data-img="Signature Still Water.jpg"
+    data-ingredients="Purified Still Water|Ice (Optional)|Lemon Slice (Optional)"
+    data-tags="Signature">
+    <div>
+        <span class="item-name" style="font-size:14px;font-weight:500">Signature Still Water</span><span class="badge">Signature</span>
+        <p style="font-size:11px;color:var(--warm-gray);margin-top:4px">
+            Premium purified still water, served chilled for a refreshing dining experience.
+        </p>
+        <p class="menu-item-click-hint">View details ↗</p>
+    </div>
+    <span class="font-display" style="font-style:italic;font-size:1.1rem;white-space:nowrap;margin-left:24px">
+        RM 4
+    </span>
+</div>
+        </div>
+
+        <div class="reveal" style="margin-top:80px;text-align:center;padding:40px;border:1px solid rgba(30,23,18,0.08)">
+            <p style="font-size:11px;color:var(--warm-gray);margin-bottom:24px">All prices are inclusive of applicable taxes. Please inform your server of any dietary requirements or allergies.</p>
+            <a href="contact.html" class="btn-dark">Special Dietary Requests</a>
+        </div>
+    </main>
+
+    <!-- Dish Detail Modal -->
+    <div class="dish-modal" id="dish-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-backdrop" id="modal-backdrop"></div>
+        <div class="modal-card">
+
+            <!-- LEFT — Photo -->
+            <div class="modal-img-pane">
+                <img id="modal-img" src="" alt="">
+                <div class="modal-price-stamp">
+                    <small>Price</small>
+                    <span id="modal-price"></span>
+                </div>
+            </div>
+
+            <!-- RIGHT — Info -->
+            <div class="modal-info-pane">
+                <button class="modal-close" id="modal-close" aria-label="Close">✕</button>
+
+                <p class="modal-eyebrow" id="modal-category"></p>
+                <h2 class="modal-dish-name" id="modal-title"></h2>
+                <div class="modal-divider"></div>
+                <p class="modal-desc" id="modal-desc"></p>
+
+                <div id="modal-tags-row" class="modal-tags-row"></div>
+
+                <p class="modal-ing-label">Ingredients</p>
+                <div class="ingredient-grid" id="modal-ingredients"></div>
+
+
+            </div>
+        </div>
+    </div>
+
+    <footer style="background:var(--espresso);padding:40px 60px;text-align:center">
+        <p style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--warm-gray)">&copy; 2026 Café Lumina · KL · Bangsar · Penang</p>
+    </footer>
+
+    <style>
+        @media (max-width:1024px) {
+            .desktop-nav { display: none !important; }
+            #menu-btn { display: flex !important; }
+            nav { padding: 20px 24px !important; }
+            main { padding: 60px 24px 80px !important; }
+        }
+    </style>
+
+    <script src="global.js"></script>
+    <script>
+        // Filter tabs
+        const tabs = document.querySelectorAll('.filter-tab');
+        const categories = document.querySelectorAll('.menu-category');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                const cat = tab.dataset.cat;
+                categories.forEach(c => {
+                    if (cat === 'all' || c.dataset.category === cat) {
+                        c.classList.add('active');
+                    } else {
+                        c.classList.remove('active');
+                    }
+                });
+            });
+        });
+
+        // === DISH MODAL ===
+        const modal = document.getElementById('dish-modal');
+        const modalImg = document.getElementById('modal-img');
+        const modalTitle = document.getElementById('modal-title');
+        const modalPrice = document.getElementById('modal-price');
+        const modalCategory = document.getElementById('modal-category');
+        const modalDesc = document.getElementById('modal-desc');
+        const modalIngredients = document.getElementById('modal-ingredients');
+        const modalTagsRow = document.getElementById('modal-tags-row');
+
+        function openDish(el) {
+            const d = el.dataset;
+            modalImg.src = d.img;
+            modalImg.alt = d.name;
+            modalTitle.textContent = d.name;
+            modalPrice.textContent = d.price;
+            modalCategory.textContent = d.category;
+            modalDesc.textContent = d.desc;
+
+            // Ingredient pills (2-col grid)
+            modalIngredients.innerHTML = '';
+            d.ingredients.split('|').forEach(ing => {
+                const div = document.createElement('div');
+                div.className = 'ingredient-pill';
+                div.textContent = ing.trim();
+                modalIngredients.appendChild(div);
+            });
+
+            // Tags
+            modalTagsRow.innerHTML = '';
+            if (d.tags) {
+                d.tags.split(',').forEach(tag => {
+                    if (tag.trim()) {
+                        const span = document.createElement('span');
+                        span.className = 'modal-tag';
+                        span.textContent = tag.trim();
+                        modalTagsRow.appendChild(span);
+                    }
+                });
+            }
+
+            modal.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            modal.classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        document.getElementById('modal-close').addEventListener('click', closeModal);
+        document.getElementById('modal-backdrop').addEventListener('click', closeModal);
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+    </script>
+</body>
+</html>

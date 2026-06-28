@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us | Café Lumina</title>
+    <link rel="stylesheet" href="global.css">
+    <style>
+        .page-hero {
+            height: 55vh; min-height: 400px;
+            position: relative; overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .timeline-item { display: grid; grid-template-columns: 1fr 60px 1fr; gap: 0; align-items: start; }
+        .timeline-line { display: flex; flex-direction: column; align-items: center; padding-top: 4px; }
+        .timeline-circle { width: 12px; height: 12px; border: 1px solid var(--gold); border-radius: 50%; background: var(--cream); }
+        .timeline-bar { width: 1px; flex: 1; background: rgba(201,168,76,0.25); min-height: 60px; }
+        .team-card { position: relative; overflow: hidden; }
+        .team-card img { transition: transform 0.6s cubic-bezier(0.16,1,0.3,1); }
+        .team-card:hover img { transform: scale(1.05); }
+        .team-overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(to top, rgba(10,7,5,0.75) 0%, transparent 60%);
+        }
+        .team-info { position: absolute; bottom: 0; left: 0; right: 0; padding: 24px; color: white; }
+    </style>
+</head>
+<body>
+    <div id="page-transition" class="page-transition" style="transform:translateY(0)"></div>
+
+    <div class="mobile-menu" id="mobile-menu">
+        <button id="close-menu" style="position:absolute;top:32px;right:32px;background:none;border:none;color:#FAF7F2;font-size:24px;cursor:none">✕</button>
+        <nav style="display:flex;flex-direction:column;align-items:center;gap:32px">
+            <a href="index.html" style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-style:italic;color:#FAF7F2;text-decoration:none">Home</a>
+            <a href="menu.html" style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-style:italic;color:#FAF7F2;text-decoration:none">Menu</a>
+            <a href="outlet.html" style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-style:italic;color:#FAF7F2;text-decoration:none">Outlets</a>
+            <a href="about.html" style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-style:italic;color:var(--gold);text-decoration:none">About</a>
+            <a href="career.html" style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-style:italic;color:#FAF7F2;text-decoration:none">Career</a>
+            <a href="contact.html" style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-style:italic;color:#FAF7F2;text-decoration:none">Contact</a>
+        </nav>
+    </div>
+
+    <nav class="glass-nav" style="position:fixed;width:100%;z-index:100;padding:24px 48px;display:flex;justify-content:space-between;align-items:center">
+        <a href="index.html" class="font-display" style="font-size:1.6rem;letter-spacing:0.15em;text-transform:uppercase;font-style:italic;text-decoration:none;color:var(--espresso)">Lumina.</a>
+        <div class="desktop-nav" style="display:flex;gap:40px;font-size:10px;font-weight:500;letter-spacing:0.2em;text-transform:uppercase">
+            <a href="index.html" class="hover-line" style="text-decoration:none;color:inherit">Home</a>
+            <a href="menu.html" class="hover-line" style="text-decoration:none;color:inherit">Menu</a>
+            <a href="outlet.html" class="hover-line" style="text-decoration:none;color:inherit">Outlets</a>
+            <a href="about.html" class="hover-line" style="color:var(--gold);text-decoration:none">About</a>
+            <a href="career.html" class="hover-line" style="text-decoration:none;color:inherit">Career</a>
+            <a href="contact.html" class="hover-line" style="text-decoration:none;color:inherit">Contact</a>
+        </div>
+        <button id="menu-btn" style="display:none;background:none;border:none;cursor:none;flex-direction:column;gap:5px;padding:8px" aria-label="Menu">
+            <span style="width:24px;height:1px;background:var(--espresso);display:block"></span>
+            <span style="width:16px;height:1px;background:var(--espresso);display:block"></span>
+        </button>
+    </nav>
+
+    <div class="page-hero">
+        <div class="parallax-bg" style="background-image:url('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&q=80&w=1800');"></div>
+        <div style="position:absolute;inset:0;background:rgba(10,7,5,0.65)"></div>
+        <div style="position:relative;z-index:2;text-align:center;color:white">
+            <p style="font-size:10px;letter-spacing:0.5em;text-transform:uppercase;color:var(--gold-light);margin-bottom:16px">Our Heritage</p>
+            <h1 class="font-display" style="font-size:clamp(3rem,8vw,6rem);font-style:italic;font-weight:300">The Lumina Story</h1>
+        </div>
+    </div>
+
+    <!-- Story Section -->
+    <section style="max-width:1200px;margin:0 auto;padding:120px 60px;display:grid;grid-template-columns:1fr 1fr;gap:100px;align-items:center">
+        <div>
+            <p class="reveal" style="font-size:10px;letter-spacing:0.4em;text-transform:uppercase;color:var(--gold);margin-bottom:20px">Est. 2026</p>
+            <h2 class="font-display reveal" style="font-size:clamp(2rem,4vw,3.5rem);font-style:italic;font-weight:300;line-height:1.15;margin-bottom:32px">Born from a<br>single obsession:<br><em style="font-weight:600">perfection.</em></h2>
+            <p class="reveal" style="font-size:13px;line-height:2;color:var(--warm-gray);margin-bottom:20px">Café Lumina was founded in 2026 with one audacious mission to bring the quiet reverence of a Parisian fine dining table to the vibrant heart of Kuala Lumpur.</p>
+            <p class="reveal" style="font-size:13px;line-height:2;color:var(--warm-gray);margin-bottom:20px">The name "Lumina" draws from the Latin word for light. We believe that exceptional food, like light itself, reveals the world differently. It illuminates, connects, and transforms.</p>
+            <p class="reveal" style="font-size:13px;line-height:2;color:var(--warm-gray)">From a single flagship in TRX, we now serve guests across three locations. Each sharing the same uncompromising pursuit of gastronomic excellence.</p>
+        </div>
+        <div class="reveal-right">
+            <div class="img-zoom" style="height:600px">
+                <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&q=80&w=800" alt="Restaurant ambiance" style="width:100%;height:100%;object-fit:cover">
+            </div>
+        </div>
+    </section>
+
+    <!-- Philosophy -->
+    <section style="background:var(--espresso);padding:120px 60px">
+        <div style="max-width:1000px;margin:0 auto;text-align:center;margin-bottom:80px">
+            <p class="reveal" style="font-size:10px;letter-spacing:0.4em;text-transform:uppercase;color:var(--gold);margin-bottom:16px">What We Believe</p>
+            <h2 class="font-display reveal" style="font-size:clamp(2rem,4vw,3.5rem);font-style:italic;font-weight:300;color:var(--cream)">Our Philosophy</h2>
+        </div>
+        <div style="max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:2px">
+            <div class="reveal" style="background:rgba(255,255,255,0.03);padding:48px 40px;border:1px solid rgba(201,168,76,0.12)">
+                <div class="font-display" style="font-size:4rem;color:var(--gold);opacity:0.3;margin-bottom:16px;font-style:italic">I</div>
+                <h3 class="font-display" style="font-size:1.4rem;font-style:italic;color:var(--cream);margin-bottom:16px">Quality Above All</h3>
+                <p style="font-size:12px;color:var(--warm-gray);line-height:1.9">Only the finest ingredients sourced daily from local farms, European importers, and the world's finest purveyors — ever reach our kitchen.</p>
+            </div>
+            <div class="reveal reveal-delay-1" style="background:rgba(255,255,255,0.03);padding:48px 40px;border:1px solid rgba(201,168,76,0.12)">
+                <div class="font-display" style="font-size:4rem;color:var(--gold);opacity:0.3;margin-bottom:16px;font-style:italic">II</div>
+                <h3 class="font-display" style="font-size:1.4rem;font-style:italic;color:var(--cream);margin-bottom:16px">The Art of Craft</h3>
+                <p style="font-size:12px;color:var(--warm-gray);line-height:1.9">Every plate leaves our kitchen only when it meets the exacting standard our chefs were trained to by mentors in Lyon, Paris, and Tokyo.</p>
+            </div>
+            <div class="reveal reveal-delay-2" style="background:rgba(255,255,255,0.03);padding:48px 40px;border:1px solid rgba(201,168,76,0.12)">
+                <div class="font-display" style="font-size:4rem;color:var(--gold);opacity:0.3;margin-bottom:16px;font-style:italic">III</div>
+                <h3 class="font-display" style="font-size:1.4rem;font-style:italic;color:var(--cream);margin-bottom:16px">Grace in Service</h3>
+                <p style="font-size:12px;color:var(--warm-gray);line-height:1.9">Service is not procedure. It is presence, attentiveness, and genuine warmth, making every guest feel that this table was set precisely for them.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Timeline -->
+    <section style="max-width:800px;margin:0 auto;padding:120px 60px">
+        <div style="text-align:center;margin-bottom:80px">
+            <p class="reveal" style="font-size:10px;letter-spacing:0.4em;text-transform:uppercase;color:var(--gold);margin-bottom:16px">Milestones</p>
+            <h2 class="font-display reveal" style="font-size:clamp(2rem,4vw,3rem);font-style:italic;font-weight:300">Our Journey</h2>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:0">
+            <div class="timeline-item reveal">
+                <div style="text-align:right;padding:0 24px 40px 0">
+                    <p style="font-size:10px;letter-spacing:0.3em;color:var(--gold);text-transform:uppercase;margin-bottom:8px">2026</p>
+                    <h3 class="font-display" style="font-size:1.2rem;font-style:italic;margin-bottom:8px">The Founding</h3>
+                    <p style="font-size:12px;color:var(--warm-gray);line-height:1.8">Café Lumina opens its doors at TRX Exchange, Kuala Lumpur. Fully booked within the first week.</p>
+                </div>
+                <div class="timeline-line"><div class="timeline-circle"></div><div class="timeline-bar"></div></div>
+                <div></div>
+            </div>
+            <div class="timeline-item reveal">
+                <div></div>
+                <div class="timeline-line"><div class="timeline-circle"></div><div class="timeline-bar"></div></div>
+                <div style="padding:0 0 40px 24px">
+                    <p style="font-size:10px;letter-spacing:0.3em;color:var(--gold);text-transform:uppercase;margin-bottom:8px">2026 Q3</p>
+                    <h3 class="font-display" style="font-size:1.2rem;font-style:italic;margin-bottom:8px">Bangsar Opens</h3>
+                    <p style="font-size:12px;color:var(--warm-gray);line-height:1.8">Our second location launches in Bangsar Village II, bringing Lumina to KL's most vibrant neighbourhood.</p>
+                </div>
+            </div>
+            <div class="timeline-item reveal">
+                <div style="text-align:right;padding:0 24px 40px 0">
+                    <p style="font-size:10px;letter-spacing:0.3em;color:var(--gold);text-transform:uppercase;margin-bottom:8px">2026 Q4</p>
+                    <h3 class="font-display" style="font-size:1.2rem;font-style:italic;margin-bottom:8px">Penang Expands</h3>
+                    <p style="font-size:12px;color:var(--warm-gray);line-height:1.8">Heritage shophouse in George Town becomes our third home, blending Lumina's identity with Penang's own storied past.</p>
+                </div>
+                <div class="timeline-line"><div class="timeline-circle"></div><div class="timeline-bar"></div></div>
+                <div></div>
+            </div>
+            <div class="timeline-item reveal">
+                <div></div>
+                <div class="timeline-line"><div class="timeline-circle"></div></div>
+                <div style="padding:0 0 0 24px">
+                    <p style="font-size:10px;letter-spacing:0.3em;color:var(--gold);text-transform:uppercase;margin-bottom:8px">2027</p>
+                    <h3 class="font-display" style="font-size:1.2rem;font-style:italic;margin-bottom:8px">What's Next</h3>
+                    <p style="font-size:12px;color:var(--warm-gray);line-height:1.8">Singapore. We're coming.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Team -->
+    <section style="background:var(--linen);padding:120px 60px">
+        <div style="max-width:1200px;margin:0 auto">
+            <div style="text-align:center;margin-bottom:60px">
+                <p class="reveal" style="font-size:10px;letter-spacing:0.4em;text-transform:uppercase;color:var(--gold);margin-bottom:16px">The Artisans</p>
+                <h2 class="font-display reveal" style="font-size:clamp(2rem,4vw,3rem);font-style:italic;font-weight:300">Meet Our Team</h2>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px">
+                <div class="team-card reveal" style="height:400px">
+                    <img src="https://images.unsplash.com/photo-1577219491135-ce391730fb2c?auto=format&fit=crop&q=80&w=600" alt="Chef" style="width:100%;height:100%;object-fit:cover">
+                    <div class="team-overlay"></div>
+                    <div class="team-info">
+                        <h3 class="font-display" style="font-size:1.3rem;font-style:italic">Chef Henri Beaumont</h3>
+                        <p style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold-light);margin-top:4px">Executive Chef</p>
+                    </div>
+                </div>
+                <div class="team-card reveal reveal-delay-1" style="height:400px">
+                    <img src="https://images.unsplash.com/photo-1581299894007-aaa50297cf16?auto=format&fit=crop&q=80&w=600" alt="Barista" style="width:100%;height:100%;object-fit:cover">
+                    <div class="team-overlay"></div>
+                    <div class="team-info">
+                        <h3 class="font-display" style="font-size:1.3rem;font-style:italic"> Ahmad Nazzir</h3>
+                        <p style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold-light);margin-top:4px">Head Barista</p>
+                    </div>
+                </div>
+                <div class="team-card reveal reveal-delay-2" style="height:400px">
+                    <img src="images (2).jpg" alt="Pastry" style="width:100%;height:100%;object-fit:cover">
+                    <div class="team-overlay"></div>
+                    <div class="team-info">
+                        <h3 class="font-display" style="font-size:1.3rem;font-style:italic">Jia Yi</h3>
+                        <p style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold-light);margin-top:4px">Pastry Chef</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer style="background:var(--espresso);padding:40px 60px;text-align:center">
+        <p style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--warm-gray)">&copy; 2026 Café Lumina · KL · Bangsar · Penang</p>
+    </footer>
+
+    <style>
+        @media (max-width:1024px) {
+            .desktop-nav { display: none !important; }
+            #menu-btn { display: flex !important; }
+            nav { padding: 20px 24px !important; }
+            section { padding-left: 24px !important; padding-right: 24px !important; }
+            section[style*="grid-template-columns:1fr 1fr"] { grid-template-columns: 1fr !important; }
+            section[style*="grid-template-columns:repeat(3"] { grid-template-columns: 1fr !important; }
+        }
+    </style>
+
+    <script src="global.js"></script>
+</body>
+</html>
